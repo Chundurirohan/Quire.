@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en" data-app="standalone">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Quire</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Quire">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--desk:light-dark(#e4e2dd,#0b0c0e);--surf:light-dark(#ffffff,#1c1e22);--surf2:light-dark(#f2f1ee,#26282d);--ink:light-dark(#16171a,#eceae6);--mute:light-dark(#5f626a,#a2a4ab);--line:light-dark(#e3e1dc,#33353b);--acc:light-dark(#2547f5,#7f95ff);--accs:light-dark(#e8ecff,#252c52);--danger:light-dark(#c62828,#ff7070);--sh:0 10px 30px rgb(0 0 0/.16),0 1px 3px rgb(0 0 0/.10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+input,textarea,select{font:inherit;font-size:16px;color:inherit;-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-touch-callout:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.ib{width:44px;height:44px;display:inline-grid;place-items:center;border-radius:12px;color:var(--ink)}.ib:hover{background:var(--surf2)}.ib:disabled{opacity:.35;pointer-events:none}
+.btn{height:44px;padding:0 18px;border-radius:12px;background:var(--surf2);font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.btn.pri{background:var(--acc);color:#fff}.btn.dang{background:var(--danger);color:#fff}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.3-4.7L15.6 5a2.1 2.1 0 013 0l.4.4a2.1 2.1 0 010 3L8.7 18.7z"/><path d="M13.5 7l3.5 3.5"/></symbol>
+<symbol id="i-hl" viewBox="0 0 24 24"><path d="M8.5 15.5l-2 2.5h-3l3-3"/><path d="M6.5 14.5l9-9a1.8 1.8 0 012.5 0l1.5 1.5a1.8 1.8 0 010 2.5l-9 9z"/><path d="M13 21h8"/></symbol>
+<symbol id="i-er" viewBox="0 0 24 24"><path d="M9 20h11"/><path d="M4.6 14.6l9.2-9.2a2 2 0 012.8 0l2.9 2.9a2 2 0 010 2.8L11.6 19H8.4l-3.8-3.8a.8.8 0 010-.6z"/><path d="M9.5 9.8l4.8 4.8"/></symbol>
+<symbol id="i-lasso" viewBox="0 0 24 24"><path d="M6.2 14.6C4.2 13.5 3 12 3 10.2 3 6.8 7 4 12 4s9 2.8 9 6.2-4 6.2-9 6.2c-1 0-2-.1-2.9-.3" stroke-dasharray="2.6 2.6"/><path d="M7 14c-1.3 1.6-.6 3.6 1.3 3.6 1.4 0 1.8 1.3 1 2.4"/></symbol>
+<symbol id="i-shape" viewBox="0 0 24 24"><path d="M3.5 10.5h8v9h-8z"/><circle cx="16" cy="8" r="4.5"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="15.5" cy="9.5" r="1.5"/><path d="M3.5 16l5-5 5 5 2-2 5 5"/></symbol>
+<symbol id="i-laser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 13L4.5 8.5 9 4"/><path d="M4.5 8.5H14a5.5 5.5 0 010 11h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 13l4.5-4.5L15 4"/><path d="M19.5 8.5H10a5.5 5.5 0 000 11h3"/></symbol>
+<symbol id="i-pages" viewBox="0 0 24 24"><rect x="4" y="3.5" width="7" height="9" rx="1.2"/><rect x="13" y="3.5" width="7" height="9" rx="1.2"/><rect x="4" y="14.5" width="7" height="6" rx="1.2"/><rect x="13" y="14.5" width="7" height="6" rx="1.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.2"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></symbol>
+<symbol id="i-bm" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 005 4.5v15A1.5 1.5 0 006.5 21h11a1.5 1.5 0 001.5-1.5V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 01-.6-9A6 6 0 0118 9a4.5 4.5 0 01-.5 9.5z"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-paper" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8 8h8M8 11.5h8M8 15h5"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M8.5 16L18 4M15.5 16L6 4"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<style>
+#lib{background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 40px max(4vw,16px,env(safe-area-inset-left))}
+.lhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1240px;width:100%;margin:0 auto;padding-top:8px}
+.brand{font:400 46px/1.05 'Instrument Serif',Georgia,serif;letter-spacing:-.01em;margin:0;flex:1 1 auto}
+.brand i{color:var(--acc)}
+.sync{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);font-weight:600}
+.sync b{width:9px;height:9px;border-radius:50%;background:#9aa0a6;flex:none}
+.sync[data-s=synced] b{background:#1f9d55}.sync[data-s=syncing] b{background:var(--acc);animation:pulse 1s infinite alternate}.sync[data-s=offline] b,.sync[data-s=full] b{background:#e0a21b}
+@keyframes pulse{to{opacity:.3}}
+.lbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:22px auto 6px;width:100%}
+.srch{flex:1 1 220px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:14px;background:var(--surf2);color:var(--mute)}
+.srch input{flex:1;border:0;background:none;outline:none;height:100%;color:var(--ink)}
+.chips{display:flex;gap:6px}.chip{height:40px;padding:0 14px;border-radius:20px;font-weight:700;font-size:15px;background:var(--surf2);color:var(--mute)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#grid{max-width:1240px;margin:18px auto 0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px}
+.card{display:flex;flex-direction:column;gap:8px;position:relative}
+.cover{aspect-ratio:3/4;border-radius:6px 12px 12px 6px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgb(0 0 0/.18),0 8px 20px -8px rgb(0 0 0/.35);display:block;width:100%;text-align:left;transition:transform .15s}
+.cover:active{transform:scale(.97)}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:11%;background:linear-gradient(90deg,rgb(0 0 0/.28),rgb(0 0 0/.08));border-right:1px solid rgb(255 255 255/.12)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgb(255 255 255/.16),transparent 45%)}
+.cover .lab{position:absolute;left:22%;right:10%;top:24%;background:#fffdf8;color:#1b1b1b;border-radius:4px;padding:10px 10px 12px;font:400 21px/1.1 'Instrument Serif',Georgia,serif;box-shadow:0 1px 2px rgb(0 0 0/.25);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cover .pdfb{position:absolute;right:9%;bottom:7%;font:800 11px/1 Manrope,sans-serif;color:#fff;background:rgb(0 0 0/.35);padding:5px 7px;border-radius:6px}
+.card .meta{display:flex;align-items:flex-start;gap:4px}
+.card .meta div{flex:1;line-height:1.3}
+.card .ttl{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sub{font-size:13px;color:var(--mute)}
+.card .ib{width:36px;height:36px;margin-top:-6px;color:var(--mute)}
+.card .fav{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.25);color:#fff}
+.card .fav svg{width:18px;height:18px}.card .fav[aria-pressed=true] svg{fill:#ffd43b;stroke:#ffd43b}
+#empty{max-width:760px;margin:6vh auto 0;text-align:center;display:grid;justify-items:center;gap:14px}
+#empty > svg{width:min(320px,70vw);height:auto}
+#empty h2{font:400 40px/1.05 'Instrument Serif',Georgia,serif;margin:6px 0 0}
+#empty p{margin:0;color:var(--mute);max-width:48ch}
+#empty .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lnote{max-width:1240px;margin:40px auto 0;font-size:13px;color:var(--mute)}
+.inst{max-width:1240px;width:100%;margin:14px auto 0;padding:12px 16px;border-radius:14px;background:var(--accs);font-size:15px;font-weight:600;display:flex;gap:10px;align-items:center}
+.inst span{flex:1}
+</style>
+<div id="lib" class="screen">
+  <header class="lhead">
+    <h1 class="brand">Quire<i>.</i></h1>
+    <span class="sync" id="syncL" data-s="local"><b></b><span>On this iPad</span></span>
+    <button class="ib" id="bSet" title="Settings and backup" aria-label="Settings and backup"><svg class="i"><use href="#i-set"/></svg></button>
+    <button class="btn" id="bImport"><svg class="i"><use href="#i-pdf"/></svg>Import PDF</button>
+    <button class="btn pri" id="bNew"><svg class="i"><use href="#i-plus"/></svg>New notebook</button>
+  </header>
+  <p class="inst" id="inst" hidden><span>Install Quire as an app: tap the Share button in Safari, then Add to Home Screen.</span><button class="ib" id="instX" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button></p>
+  <div class="lbar" id="lbar">
+    <label class="srch"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search notebooks" autocomplete="off" aria-label="Search notebooks"></label>
+    <div class="chips"><button class="chip" id="cAll" aria-pressed="true">All</button><button class="chip" id="cFav" aria-pressed="false">Favorites</button></div>
+  </div>
+  <main id="grid" aria-label="Notebooks"></main>
+  <div id="empty" hidden>
+    <svg viewBox="0 0 320 220" aria-hidden="true">
+      <ellipse cx="160" cy="200" rx="130" ry="10" fill="currentColor" opacity=".08"/>
+      <path d="M40 40 L158 52 L158 196 L40 186 Z" fill="#fffdf8" stroke="#d9d4c7"/>
+      <path d="M280 40 L162 52 L162 196 L280 186 Z" fill="#ffffff" stroke="#d9d4c7"/>
+      <path d="M158 52 Q160 48 162 52 L162 196 Q160 199 158 196 Z" fill="#cfc8b6"/>
+      <g stroke="#c9d3e0" stroke-width="1.4"><path d="M52 70 L148 79M52 90 L148 99M52 110 L148 119M52 130 L148 139M52 150 L148 159M52 170 L148 178"/></g>
+      <g fill="#b9c0cb"><circle cx="176" cy="72" r="1.6"/><circle cx="196" cy="70" r="1.6"/><circle cx="216" cy="68" r="1.6"/><circle cx="236" cy="66" r="1.6"/><circle cx="256" cy="64" r="1.6"/><circle cx="176" cy="94" r="1.6"/><circle cx="196" cy="92" r="1.6"/><circle cx="216" cy="90" r="1.6"/><circle cx="236" cy="88" r="1.6"/><circle cx="256" cy="86" r="1.6"/><circle cx="176" cy="116" r="1.6"/><circle cx="196" cy="114" r="1.6"/><circle cx="216" cy="112" r="1.6"/><circle cx="236" cy="110" r="1.6"/><circle cx="256" cy="108" r="1.6"/><circle cx="176" cy="138" r="1.6"/><circle cx="196" cy="136" r="1.6"/><circle cx="216" cy="134" r="1.6"/><circle cx="236" cy="132" r="1.6"/><circle cx="256" cy="130" r="1.6"/><circle cx="176" cy="160" r="1.6"/><circle cx="196" cy="158" r="1.6"/><circle cx="216" cy="156" r="1.6"/><circle cx="236" cy="154" r="1.6"/><circle cx="256" cy="152" r="1.6"/></g>
+      <path d="M60 84 C72 70 80 98 92 84 S112 74 120 88" fill="none" stroke="#1b2a6b" stroke-width="3" stroke-linecap="round"/>
+      <path d="M58 118 L134 126" stroke="#ffe14d" stroke-width="12" stroke-linecap="round" opacity=".7"/>
+      <rect x="180" y="100" width="58" height="40" fill="none" stroke="#2547f5" stroke-width="3" stroke-linejoin="round"/>
+      <g transform="rotate(-38 250 150)"><rect x="236" y="96" width="14" height="96" rx="7" fill="#e9e7e2" stroke="#9c9a94"/><path d="M236 188 L243 206 L250 188 Z" fill="#cfcac0" stroke="#9c9a94"/><rect x="236" y="96" width="14" height="10" rx="5" fill="#9c9a94"/></g>
+    </svg>
+    <h2>Start your first notebook</h2>
+    <p>Pick a paper (blank, dotted, graph or lined) and write with your Apple Pencil. Hold at the end of a stroke to turn it into a straight line or a clean shape.</p>
+    <div class="row"><button class="btn pri" id="bNew2">New notebook</button><button class="btn" id="bImport2">Import a PDF</button></div>
+  </div>
+  <p class="lnote" id="lnote"></p>
+</div>
+
+<style>
+#nbv{background:var(--desk)}
+.nhead{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));display:flex;align-items:center;gap:2px;background:var(--surf);border-bottom:1px solid var(--line);z-index:5;flex:none}
+.nhead .ttl{font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;height:44px;border-radius:10px;max-width:34vw}
+.nhead .pg{font-size:14px;color:var(--mute);font-weight:700;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nhead .sp{flex:1}
+.nhead .dot{width:9px;height:9px;border-radius:50%;background:#9aa0a6;margin:0 8px}
+.nhead .dot[data-s=synced]{background:#1f9d55}.nhead .dot[data-s=syncing]{background:var(--acc)}.nhead .dot[data-s=offline],.nhead .dot[data-s=full]{background:#e0a21b}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+#base,#ov{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#ov.mul{mix-blend-mode:multiply}
+#ted{position:absolute;z-index:3;border:1.5px dashed var(--acc);background:rgb(255 255 255/.0);outline:none;resize:none;overflow:hidden;padding:0;margin:0;font-family:Manrope,sans-serif;line-height:1.3;white-space:pre-wrap;overflow-wrap:break-word;caret-color:var(--acc)}
+#selmenu{position:absolute;z-index:4;display:flex;gap:2px;background:var(--surf);border-radius:14px;box-shadow:var(--sh);padding:4px;align-items:center;flex-wrap:nowrap;max-width:calc(100% - 16px);overflow-x:auto}
+#selmenu .ib{width:42px;height:42px}
+#selmenu .sw{width:26px;height:26px;border-radius:50%;margin:0 4px;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+#zoomchip{position:absolute;right:12px;top:12px;z-index:3;font-weight:800;font-size:13px;background:var(--surf);border-radius:10px;padding:6px 10px;box-shadow:var(--sh);opacity:0;transition:opacity .25s;pointer-events:none}
+#zoomchip.on{opacity:1}
+#dock{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:6px;border-radius:22px;background:var(--surf);box-shadow:var(--sh);max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
+#dock::-webkit-scrollbar{display:none}
+#dock .tools{display:flex;gap:2px}
+#dock .t{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:var(--mute);flex:none;position:relative}
+#dock .t svg{width:25px;height:25px}
+#dock .t[aria-pressed=true]{background:var(--accs);color:var(--acc)}
+#dock .t[aria-pressed=true]::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--tc,var(--acc))}
+#dock .sep{width:1px;height:30px;background:var(--line);margin:0 4px;flex:none}
+.qcol,.qsz{display:flex;gap:2px;align-items:center}
+.sw{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgb(0 0 0/.18)}
+.swb{width:44px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.swb[aria-pressed=true] .sw{box-shadow:0 0 0 2.5px var(--surf),0 0 0 4.5px var(--acc)}
+.szb{width:40px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
+.szb i{display:block;border-radius:50%;background:var(--ink);opacity:.45}
+.szb[aria-pressed=true] i{opacity:1;background:var(--acc)}
+#tray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;width:min(380px,calc(100% - 20px));background:var(--surf);border-radius:20px;box-shadow:var(--sh);padding:16px;display:grid;gap:14px;max-height:calc(100% - 120px);overflow:auto}
+#tray h3{margin:0;font-size:13px;font-weight:800;color:var(--mute)}
+.seg{display:flex;background:var(--surf2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:38px;border-radius:9px;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--surf);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.cgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;justify-items:center}
+.cgrid button{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.18)}
+.cgrid button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--surf),0 0 0 4.5px var(--acc)}
+.cgrid label{width:34px;height:34px;border-radius:50%;background:conic-gradient(#f44,#fd3,#4d6,#3cf,#55f,#e4e,#f44);position:relative;overflow:hidden;cursor:pointer}
+.cgrid label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.rng{display:flex;align-items:center;gap:12px}
+.rng input{flex:1;accent-color:var(--acc);height:32px}
+.rng output{width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.prev{height:46px;border-radius:12px;background:var(--surf2);display:block;width:100%}
+.hint{font-size:13px;color:var(--mute);margin:0;line-height:1.45}
+#side{position:absolute;left:0;top:0;bottom:0;width:min(230px,70vw);background:var(--surf);z-index:8;box-shadow:var(--sh);display:flex;flex-direction:column}
+#side header{display:flex;align-items:center;gap:6px;padding:10px 10px 6px 16px;font-weight:800}
+#side header span{flex:1}
+#side .list{flex:1;overflow:auto;padding:6px 16px 20px;display:grid;gap:16px;align-content:start;-webkit-overflow-scrolling:touch}
+.th{display:grid;gap:5px;justify-items:center;position:relative}
+.th button.pv{width:100%;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 2px 6px rgb(0 0 0/.12);background:#fff;display:block}
+.th button.pv.cur{box-shadow:0 0 0 3px var(--acc)}
+.th canvas{display:block;width:100%;height:auto}
+.th .row{display:flex;align-items:center;width:100%;font-size:13px;font-weight:700;color:var(--mute)}
+.th .row span{flex:1}
+.th .row .ib{width:34px;height:34px}
+.th .bmk{position:absolute;top:-2px;right:8px;width:16px;height:22px;color:#e5484d}
+.th .bmk svg{width:16px;height:22px;fill:#e5484d;stroke:#e5484d}
+.side-foot{padding:10px 16px 16px;border-top:1px solid var(--line)}
+.side-foot .btn{width:100%;justify-content:center}
+</style>
+<div id="nbv" class="screen" hidden>
+  <header class="nhead">
+    <button class="ib" id="bBack" title="Library" aria-label="Back to library"><svg class="i"><use href="#i-back"/></svg></button>
+    <button class="ttl" id="nbTitle" title="Rename"></button>
+    <span class="pg" id="pgInfo"></span>
+    <span class="sp"></span>
+    <button class="ib" id="bUndo" title="Undo (two-finger tap)" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="ib" id="bRedo" title="Redo (three-finger tap)" aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
+    <span class="dot" id="syncN" title="On this iPad"></span>
+    <button class="ib" id="bPages" title="Pages" aria-label="Pages"><svg class="i"><use href="#i-pages"/></svg></button>
+    <button class="ib" id="bAdd" title="Add page" aria-label="Add page"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button class="ib" id="bMore" title="More" aria-label="More"><svg class="i"><use href="#i-more"/></svg></button>
+  </header>
+  <div id="stage">
+    <canvas id="base"></canvas>
+    <canvas id="ov"></canvas>
+    <textarea id="ted" hidden spellcheck="true" aria-label="Text box"></textarea>
+    <div id="selmenu" hidden></div>
+    <div id="zoomchip">100%</div>
+    <aside id="side" hidden>
+      <header><span>Pages</span><button class="chip" id="bBmOnly" aria-pressed="false" style="height:34px;font-size:13px">Bookmarked</button><button class="ib" id="bSideX" aria-label="Close pages"><svg class="i"><use href="#i-x"/></svg></button></header>
+      <div class="list" id="thumbs"></div>
+      <div class="side-foot"><button class="btn" id="bAddEnd"><svg class="i"><use href="#i-plus"/></svg>Add page at end</button></div>
+    </aside>
+    <div id="tray" hidden></div>
+    <nav id="dock" aria-label="Tools">
+      <div class="tools">
+        <button class="t" data-t="pen" title="Pen (P)" aria-label="Pen"><svg class="i"><use href="#i-pen"/></svg></button>
+        <button class="t" data-t="hl" title="Highlighter (H)" aria-label="Highlighter"><svg class="i"><use href="#i-hl"/></svg></button>
+        <button class="t" data-t="er" title="Eraser (E)" aria-label="Eraser"><svg class="i"><use href="#i-er"/></svg></button>
+        <button class="t" data-t="lasso" title="Lasso (L)" aria-label="Lasso"><svg class="i"><use href="#i-lasso"/></svg></button>
+        <button class="t" data-t="shape" title="Shapes (S)" aria-label="Shapes"><svg class="i"><use href="#i-shape"/></svg></button>
+        <button class="t" data-t="text" title="Text (T)" aria-label="Text"><svg class="i"><use href="#i-text"/></svg></button>
+        <button class="t" data-t="laser" title="Laser pointer" aria-label="Laser pointer"><svg class="i"><use href="#i-laser"/></svg></button>
+        <button class="t" id="bImg" title="Insert image" aria-label="Insert image"><svg class="i"><use href="#i-img"/></svg></button>
+      </div>
+      <span class="sep" id="sep1"></span>
+      <div class="qcol" id="qcol"></div>
+      <span class="sep" id="sep2"></span>
+      <div class="qsz" id="qsz"></div>
+    </nav>
+  </div>
+</div>
+
+<style>
+#modal{position:fixed;inset:0;z-index:50;background:rgb(10 12 16/.42);display:grid;place-items:center;padding:16px}
+#modal .sheet{background:var(--surf);border-radius:22px;box-shadow:var(--sh);width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;padding:22px;display:grid;gap:18px}
+#modal h2{margin:0;font:400 32px/1.05 'Instrument Serif',Georgia,serif}
+#modal h3{margin:0 0 8px;font-size:13px;font-weight:800;color:var(--mute)}
+#modal p{margin:0;color:var(--mute);font-size:15px}
+#modal .txt{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:0 14px;outline:none}
+#modal .txt:focus{border-color:var(--acc)}
+#modal .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.covers{display:flex;gap:10px;flex-wrap:wrap}
+.covers button{width:40px;height:52px;border-radius:4px 8px 8px 4px;box-shadow:inset 6px 0 0 rgb(0 0 0/.22)}
+.covers button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:3px}
+.papers{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px}
+.papers button{display:grid;gap:6px;justify-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.papers canvas{width:100%;aspect-ratio:3/4;border-radius:5px;box-shadow:0 0 0 1px var(--line),0 2px 6px rgb(0 0 0/.1);display:block}
+.papers button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--acc)}
+.papers button[aria-pressed=true]{color:var(--ink)}
+.pcols{display:flex;gap:10px;flex-wrap:wrap}
+.pcols button{height:40px;padding:0 12px 0 6px;border-radius:20px;display:flex;align-items:center;gap:8px;background:var(--surf2);font-weight:700;font-size:14px}
+.pcols button i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0/.2)}
+.pcols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+.prog{height:10px;border-radius:5px;background:var(--surf2);overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.setrow{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.setrow > div{flex:1 1 220px}
+.setrow b{display:block;font-size:15px}.setrow small{color:var(--mute);font-size:13px;display:block;line-height:1.4}
+.tog{width:52px;height:32px;border-radius:16px;background:var(--surf2);position:relative;box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .15s}
+.tog[aria-pressed=true]{background:var(--acc)}.tog[aria-pressed=true]::after{left:23px}
+#menu{position:fixed;z-index:60;background:var(--surf);border-radius:16px;box-shadow:var(--sh);padding:6px;min-width:230px;max-width:calc(100vw - 16px);display:grid}
+#menu button{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;text-align:left}
+#menu button:hover{background:var(--surf2)}
+#menu button.d{color:var(--danger)}
+#menu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#scrim{position:fixed;inset:0;z-index:55}
+</style>
+<div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="scrim" hidden></div>
+<div id="menu" hidden role="menu"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fPdf" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fBak" accept=".json,application/json" hidden>
+<script>
+{
+/* ============ utilities ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const STANDALONE = document.documentElement.dataset.app === 'standalone';
+function lsGet(k){ try { return JSON.parse(localStorage.getItem(k)) || null } catch { return null } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+function ago(t){
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  if (s < 86400 * 7) return Math.floor(s / 86400) + ' d ago';
+  return new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
+}
+let toastT = 0;
+function toast(msg, ms = 2600){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+/* ============ settings & tool state ============ */
+const settings = Object.assign({pencilOnly: 'auto', stab: 25, snap: true, tapUndo: true, holdMs: 450}, lsGet('quire.settings') || {});
+const saveSettings = () => lsSet('quire.settings', settings);
+const DEF_TOOLS = {
+  tool: 'pen',
+  pen: {style: 'f', color: '#1b1c1f', size: 2.2, colors: ['#1b1c1f', '#1f4fd1', '#d62e2e', '#15803d'], sizes: [1.2, 2.2, 4]},
+  hl: {color: '#ffe14d', size: 16, colors: ['#ffe14d', '#7cf08a', '#ff8fc7', '#7cc9ff'], sizes: [9, 16, 26]},
+  er: {mode: 'precise', size: 14, sizes: [6, 14, 32]},
+  text: {color: '#1b1c1f', fs: 20, colors: ['#1b1c1f', '#1f4fd1', '#d62e2e', '#15803d'], sizes: [14, 20, 32]}
+};
+const T = (() => {
+  const s = lsGet('quire.tools') || {};
+  const o = JSON.parse(JSON.stringify(DEF_TOOLS));
+  for (const k of Object.keys(o)) if (s[k] !== undefined) o[k] = typeof o[k] === 'object' ? Object.assign(o[k], s[k]) : s[k];
+  if (o.tool === 'image') o.tool = 'pen';
+  return o;
+})();
+const saveTools = () => lsSet('quire.tools', T);
+const PEN_COLORS = ['#1b1c1f', '#5b6068', '#ffffff', '#1f4fd1', '#0ea5e9', '#15803d', '#84cc16', '#d62e2e', '#f97316', '#eab308', '#7c3aed', '#db2777', '#92400e', '#0f766e', '#1e3a8a', '#be123c'];
+const HL_COLORS = ['#ffe14d', '#ffd166', '#7cf08a', '#a7f3d0', '#7cc9ff', '#c4b5fd', '#ff8fc7', '#ffb38a'];
+const COVERS = ['#2547f5', '#0f766e', '#b42318', '#7a3cc9', '#e07a12', '#22252b', '#c2185b', '#4d7c0f', '#0369a1', '#a16207'];
+const PAPER = {
+  white: {name: 'White', bg: '#ffffff', line: '#c6d1df', dot: '#a9b2bf', mar: '#f0a3a3'},
+  ivory: {name: 'Ivory', bg: '#fbf5e6', line: '#d9cfb6', dot: '#bdb196', mar: '#e6a493'},
+  gray: {name: 'Fog', bg: '#eff0f1', line: '#cbd0d6', dot: '#a8aeb6', mar: '#e5a2a2'},
+  night: {name: 'Night', bg: '#232529', line: '#3c3f46', dot: '#5a5f69', mar: '#6e3c40', dark: true}
+};
+const TEMPLATES = [
+  ['blank', 'Blank'], ['dots', 'Dotted'], ['grid', 'Graph'], ['lined', 'Lined'],
+  ['narrow', 'Narrow lined'], ['cornell', 'Cornell'], ['music', 'Music']
+];
+const SIZES = {letter: [850, 1100, 'Letter'], a4: [827, 1169, 'A4'], land: [1100, 850, 'Landscape']};
+
+/* ============ compact stroke encoding ============ */
+const A64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+const A64i = {}; for (let i = 0; i < 64; i++) A64i[A64[i]] = i;
+function encInts(arr){
+  let s = '';
+  for (let v of arr) {
+    v = v < 0 ? -2 * v - 1 : 2 * v;
+    while (v >= 32) { s += A64[32 + (v % 32)]; v = Math.floor(v / 32) }
+    s += A64[v];
+  }
+  return s;
+}
+function decInts(s){
+  const out = []; let v = 0, m = 1;
+  for (let i = 0; i < s.length; i++) {
+    const k = A64i[s[i]];
+    if (k >= 32) { v += (k - 32) * m; m *= 32 }
+    else { v += k * m; out.push(v % 2 ? -(v + 1) / 2 : v / 2); v = 0; m = 1 }
+  }
+  return out;
+}
+function encPts(P){
+  const a = []; let px = 0, py = 0, pp = 0;
+  for (let i = 0; i < P.length; i += 3) {
+    const x = Math.round(P[i] * 10), y = Math.round(P[i + 1] * 10), p = Math.round(P[i + 2] * 100);
+    a.push(x - px, y - py, p - pp); px = x; py = y; pp = p;
+  }
+  return encInts(a);
+}
+function decPts(s){
+  const a = decInts(s), P = new Array(a.length); let x = 0, y = 0, p = 0;
+  for (let i = 0; i + 2 < a.length; i += 3) { x += a[i]; y += a[i + 1]; p += a[i + 2]; P[i] = x / 10; P[i + 1] = y / 10; P[i + 2] = p / 100 }
+  return P;
+}
+function bboxOf(P, w){
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1]; if (x < a) a = x; if (y < b) b = y; if (x > c) c = x; if (y > d) d = y }
+  return [a - w, b - w, c + w, d + w];
+}
+function mkStroke(o){
+  return {k: o.k, s: o.s, c: o.c, w: o.w, sh: o.sh ? 1 : 0, pts: o.pts, bb: bboxOf(o.pts, o.w), _d: o._d || null};
+}
+const serStroke = s => ({k: s.k, s: s.s, c: s.c, w: Math.round(s.w * 100) / 100, sh: s.sh, d: s._d || (s._d = encPts(s.pts))});
+const desStroke = o => mkStroke({k: o.k, s: o.s, c: o.c, w: o.w, sh: o.sh, pts: decPts(o.d), _d: o.d});
+function serPage(p){
+  const bg = p.bg ? (p.bg.asset ? {img: p.bg.img, asset: p.bg.asset} : {img: p.bg.img}) : null;
+  return {id: p.id, nb: p.nb, w: p.w, h: p.h, tpl: p.tpl, pc: p.pc, bg, bm: p.bm ? 1 : 0, rev: p.rev,
+    st: p.s.map(serStroke), im: p.i.map(serImg), tx: p.t.map(x => ({id: x.id, x: x.x, y: x.y, w: x.w, t: x.t, fs: x.fs, c: x.c}))};
+}
+function serImg(o){ const r = {id: o.id, img: o.img, x: o.x, y: o.y, w: o.w, h: o.h}; if (o.asset) r.asset = o.asset; return r }
+function desPage(r){
+  return {id: r.id, nb: r.nb, w: r.w, h: r.h, tpl: r.tpl || 'blank', pc: r.pc || 'white', bg: r.bg ? {...r.bg} : null, bm: !!r.bm, rev: r.rev || 0,
+    s: (r.st || []).map(desStroke), i: (r.im || []).map(x => ({...x})), t: (r.tx || []).map(x => ({...x}))};
+}
+
+/* ============ local store (IndexedDB on this device) ============ */
+const LS = (() => {
+  let idb = null;
+  const mem = {nb: new Map(), pg: new Map(), img: new Map(), q: new Map(), kv: new Map()};
+  const p2 = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) });
+  const st = (s, m = 'readonly') => idb.transaction(s, m).objectStore(s);
+  const key = (s, v) => s === 'q' ? v.k : v.id;
+  return {
+    get durable(){ return !!idb },
+    async open(){
+      try {
+        idb = await new Promise((res, rej) => {
+          const r = indexedDB.open('quire', 1);
+          r.onupgradeneeded = () => {
+            const d = r.result;
+            d.createObjectStore('nb', {keyPath: 'id'});
+            d.createObjectStore('pg', {keyPath: 'id'}).createIndex('nb', 'nb');
+            d.createObjectStore('img', {keyPath: 'id'});
+            d.createObjectStore('q', {keyPath: 'k'});
+            d.createObjectStore('kv', {keyPath: 'id'});
+          };
+          r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
+          setTimeout(() => rej(new Error('timeout')), 6000);
+        });
+      } catch (e) { idb = null }
+      return !!idb;
+    },
+    async all(s){ return idb ? p2(st(s).getAll()) : [...mem[s].values()] },
+    async get(s, id){ return idb ? p2(st(s).get(id)) : mem[s].get(id) },
+    async put(s, v){
+      if (!idb) { mem[s].set(key(s, v), v); return }
+      try { await p2(st(s, 'readwrite').put(v)) }
+      catch (e) { if (e && e.name === 'QuotaExceededError') toast('Your iPad storage is full. Free some space to keep saving.', 5000); throw e }
+    },
+    async del(s, id){ return idb ? p2(st(s, 'readwrite').delete(id)) : void mem[s].delete(id) },
+    async pagesOf(nb){ return idb ? p2(st('pg').index('nb').getAll(nb)) : [...mem.pg.values()].filter(p => p.nb === nb) }
+  };
+})();
+
+/* ============ images (local blobs, mirrored to account assets) ============ */
+const imgCache = new Map();
+let imgLoadedT = 0;
+function imgFor(ref){
+  if (!ref || !ref.img) return null;
+  let e = imgCache.get(ref.img);
+  if (e) { e.t = performance.now(); return e.ok ? e.el : null }
+  e = {ok: false, el: new Image(), t: performance.now(), url: null};
+  imgCache.set(ref.img, e);
+  e.p = (async () => {
+    let rec = null;
+    try { rec = await LS.get('img', ref.img) } catch {}
+    if (rec) e.url = URL.createObjectURL(new Blob([rec.buf], {type: rec.type}));
+    else if (ref.asset) { e.url = '/_blob/' + ref.asset; mirrorAsset(ref) }
+    else return;
+    await new Promise(res => { e.el.onload = res; e.el.onerror = res; e.el.src = e.url });
+    if (e.el.naturalWidth) { e.ok = true; clearTimeout(imgLoadedT); imgLoadedT = setTimeout(onImagesLoaded, 30) }
+  })();
+  evictImages();
+  return null;
+}
+async function imgReady(ref){ imgFor(ref); const e = imgCache.get(ref.img); if (e && e.p) await e.p; return e && e.ok ? e.el : null }
+function evictImages(){
+  if (imgCache.size <= 28) return;
+  const list = [...imgCache.entries()].filter(([, e]) => e.ok).sort((a, b) => a[1].t - b[1].t);
+  for (const [k, e] of list.slice(0, imgCache.size - 24)) { if (e.url && e.url.startsWith('blob:')) URL.revokeObjectURL(e.url); imgCache.delete(k) }
+}
+async function mirrorAsset(ref){
+  try {
+    const r = await fetch('/_blob/' + ref.asset); if (!r.ok) return;
+    const b = await r.blob();
+    await LS.put('img', {id: ref.img, buf: await b.arrayBuffer(), type: b.type || 'image/jpeg', asset: ref.asset});
+  } catch {}
+}
+async function storeImage(blob){
+  const id = uid('i');
+  await LS.put('img', {id, buf: await blob.arrayBuffer(), type: blob.type || 'image/png'});
+  return id;
+}
+
+/* ============ cloud sync (account copy so notes survive and follow you) ============ */
+const Sync = {
+  db: null, root: null, assets: null, state: 'local', q: new Map(), busy: false, timer: 0, n: 0, noAssets: false,
+  async init(){
+    try { for (const r of await LS.all('q')) this.q.set(r.k, ++this.n) } catch {}
+  },
+  enqueue(k){
+    this.q.set(k, ++this.n);
+    LS.put('q', {k}).catch(() => {});
+    if (this.db) { if (this.state !== 'full') setSync('syncing'); this.kick() }
+  },
+  kick(ms = 1500){ if (!this.db) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms) },
+  async run(){
+    if (this.busy || !this.db || this.state === 'full') return;
+    this.busy = true;
+    try {
+      while (this.q.size) {
+        const [k, n] = this.q.entries().next().value;
+        await this.pushOne(k);
+        if (this.q.get(k) === n) { this.q.delete(k); await LS.del('q', k).catch(() => {}) }
+        else { const cur = this.q.get(k); this.q.delete(k); if (cur != null) this.q.set(k, cur) }
+      }
+      setSync('synced');
+    } catch (e) {
+      const code = e && e.code;
+      if (code === 'quota_exceeded') { setSync('full'); toast('Your account copy is full. Notes keep saving on this iPad.', 6000) }
+      else if (code === 'invalid_argument' || code === 'revoked' || code === 'not_granted') { setSync('local'); this.db = null }
+      else { setSync('offline'); clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 30000) }
+    } finally { this.busy = false }
+  },
+  col(nb){ return this.root.collection('p-' + nb) },
+  async retry(fn){ try { return await fn() } catch (e) { if (e && e.code === 'unavailable') { await sleep(400 + Math.random() * 800); return fn() } throw e } },
+  async pushOne(k){
+    const [t, a, b] = k.split('|');
+    if (t === 'nb') {
+      const nb = await LS.get('nb', a); if (!nb) return;
+      const c = {}; for (const x in nb) if (x[0] !== '_') c[x] = nb[x];
+      await this.retry(() => this.root.collection('nb').doc(a).set(c));
+    } else if (t === 'pg') {
+      const rec = await LS.get('pg', a); if (rec) await this.pushPage(rec);
+    } else if (t === 'pd') {
+      const kv = await LS.get('kv', 'cn:' + b).catch(() => null); const n = kv ? kv.n : 1;
+      for (let i = n - 1; i >= 0; i--) await this.retry(() => this.col(a).doc(i ? b + '.' + i : b).delete());
+      LS.del('kv', 'cn:' + b).catch(() => {});
+    }
+  },
+  async pushPage(rec){
+    const refs = [...(rec.bg ? [rec.bg] : []), ...(rec.im || [])];
+    for (const r of refs) {
+      if (r.asset) continue;
+      const ir = await LS.get('img', r.img); if (!ir) continue;
+      if (ir.asset) { r.asset = ir.asset; continue }
+      if (!this.assets) { this.noAssets = true; continue }
+      const up = await this.assets.upload(new Blob([ir.buf], {type: ir.type}));
+      ir.asset = up.id; await LS.put('img', ir); r.asset = up.id;
+    }
+    const chunks = [[]]; let size = 0, lim = 150000;
+    for (const s of rec.st || []) {
+      const l = s.d.length + 70;
+      if (size + l > lim && chunks[chunks.length - 1].length) { chunks.push([]); size = 0; lim = 200000 }
+      chunks[chunks.length - 1].push(s); size += l;
+    }
+    const kv = await LS.get('kv', 'cn:' + rec.id).catch(() => null), old = kv ? kv.n : 1, n = chunks.length;
+    const col = this.col(rec.nb);
+    for (let i = 1; i < n; i++) await this.retry(() => col.doc(rec.id + '.' + i).set({rev: rec.rev, st: chunks[i]}));
+    const head = {...rec, st: chunks[0], n};
+    await this.retry(() => col.doc(rec.id).set(head));
+    for (let i = n; i < old; i++) await this.retry(() => col.doc(rec.id + '.' + i).delete());
+    if (n !== old) await LS.put('kv', {id: 'cn:' + rec.id, n});
+  },
+  async pullAll(){
+    const snap = await this.retry(() => this.root.collection('nb').get());
+    const cloud = snap.docs.map(d => d.data()).filter(Boolean);
+    const locals = new Map((await LS.all('nb')).map(n => [n.id, n]));
+    let changed = false;
+    for (const m of cloud) {
+      const l = locals.get(m.id);
+      if (this.q.has('nb|' + m.id)) continue;
+      if (!l || (m.rev || 0) > (l.rev || 0)) {
+        await LS.put('nb', {...m, order: [...(m.order || [])], _pull: 1}); changed = true;
+        if (m.deleted) for (const p of await LS.pagesOf(m.id)) await LS.del('pg', p.id);
+      }
+    }
+    const ids = new Set(cloud.map(m => m.id));
+    for (const [id, l] of locals) if (!ids.has(id) && !l._pull) {
+      this.enqueue('nb|' + id);
+      for (const p of await LS.pagesOf(id)) this.enqueue('pg|' + p.id);
+    }
+    return changed;
+  },
+  async pullPages(nbId){
+    const snap = await this.retry(() => this.col(nbId).get());
+    const heads = new Map(), parts = new Map();
+    for (const d of snap.docs) {
+      const v = d.data(); if (!v) continue;
+      const [pid, ix] = d.id.split('.');
+      if (ix) { if (!parts.has(pid)) parts.set(pid, []); parts.get(pid)[+ix] = v } else heads.set(pid, v);
+    }
+    for (const [pid, h] of heads) {
+      if (this.q.has('pg|' + pid)) continue;
+      const loc = await LS.get('pg', pid);
+      if (loc && (loc.rev || 0) >= (h.rev || 0)) continue;
+      const ps = parts.get(pid) || [], st = [...(h.st || [])]; let ok = true;
+      for (let i = 1; i < (h.n || 1); i++) { const p = ps[i]; if (!p || p.rev !== h.rev) { ok = false; break } st.push(...p.st) }
+      if (!ok) continue;
+      const rec = JSON.parse(JSON.stringify({...h, st})); delete rec.n;
+      await LS.put('pg', rec); await LS.put('kv', {id: 'cn:' + pid, n: h.n || 1});
+    }
+    const nb = await LS.get('nb', nbId);
+    if (nb && !this.q.has('nb|' + nbId)) {
+      const order = new Set(nb.order || []);
+      for (const p of await LS.pagesOf(nbId)) if (!order.has(p.id) && !this.q.has('pg|' + p.id)) await LS.del('pg', p.id);
+    }
+    if (nb && nb._pull) { delete nb._pull; await LS.put('nb', nb) }
+  },
+  async bgPull(){
+    for (const nb of await LS.all('nb')) {
+      if (!nb._pull || nb.deleted) continue;
+      if (NB && NB.id === nb.id) continue;
+      try { await this.pullPages(nb.id) } catch { break }
+    }
+  },
+  async connect(){
+    const C = window.claude;
+    if (!C || typeof C.use !== 'function') return;
+    let db = null, user = null;
+    try { [db, user] = await Promise.all([C.use('db'), C.use('user')]) } catch {}
+    if (!db || !user) return;
+    let id = null; try { id = await user.id() } catch {}
+    if (!id) return;
+    try { this.root = db.doc('data/users/' + id + '/s') } catch { return }
+    this.db = db;
+    try { this.assets = await C.use('assets') } catch {}
+    setSync('syncing');
+    try {
+      const ch = await this.pullAll();
+      if (ch && !NB) renderLib();
+      setSync(this.q.size ? 'syncing' : 'synced');
+      this.kick(200);
+      this.bgPull();
+    } catch (e) {
+      if (e && (e.code === 'invalid_argument' || e.code === 'not_granted')) { this.db = null; setSync('local') }
+      else setSync('offline');
+    }
+  }
+};
+const SYNC_TXT = {local: 'On this iPad', syncing: 'Syncing…', synced: 'Saved to your account', offline: 'Offline — will sync later', full: 'Account copy full'};
+function setSync(s){
+  Sync.state = s;
+  const l = $('#syncL'); l.dataset.s = s; l.lastElementChild.textContent = SYNC_TXT[s];
+  const n = $('#syncN'); n.dataset.s = s; n.title = SYNC_TXT[s];
+}
+
+/* ============ repo (local first, queued to account) ============ */
+const Repo = {
+  async saveNb(nb){ nb.rev = Date.now(); await LS.put('nb', nb); Sync.enqueue('nb|' + nb.id) },
+  async savePg(rec){ await LS.put('pg', rec); Sync.enqueue('pg|' + rec.id) },
+  async delPg(nbId, pid){ await LS.del('pg', pid).catch(() => {}); Sync.enqueue('pd|' + nbId + '|' + pid) }
+};
+
+/* ============ notebook engine ============ */
+let NB = null, pages = [];
+const GAP = 36, TOP = 36, ADD_H = 120, CACHE_PX = 12e6, CACHE_BUDGET = 36e6;
+const V = {dpr: 1, W: 0, H: 0, cam: {x: 0, y: 0, z: 1}, docH: 0, maxW: 850, addY: 0, addW: 850, zooming: false, moving: false, rect: null, hide: null, desk: '#e4e2dd'};
+const stage = $('#stage'), base = $('#base'), ov = $('#ov');
+const bctx = base.getContext('2d', {alpha: false});
+const octx = ov.getContext('2d');
+const caches = new Map();
+const pw = p => 0.3 + 1.4 * p;
+const HL_A_LIGHT = 0.6, HL_A_DARK = 0.42;
+
+function resize(){
+  const r = stage.getBoundingClientRect(); V.rect = r;
+  V.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  V.W = r.width; V.H = r.height;
+  for (const c of [base, ov]) { c.width = Math.max(1, Math.round(r.width * V.dpr)); c.height = Math.max(1, Math.round(r.height * V.dpr)) }
+  V.desk = getComputedStyle($('#nbv')).backgroundColor || V.desk;
+  clampCam(); req(true, true);
+}
+function layout(){
+  let y = TOP; V.maxW = 400;
+  for (const p of pages) { p.top = y; p.left = -p.w / 2; y += p.h + GAP; V.maxW = Math.max(V.maxW, p.w) }
+  V.addY = y; V.addW = pages.length ? pages[pages.length - 1].w : 850; V.docH = y + ADD_H;
+}
+const zmin = () => clamp((V.W - 28) / V.maxW, 0.2, 4);
+const zmax = () => Math.max(6, zmin() * 5);
+function clampCam(){
+  const c = V.cam; c.z = clamp(c.z, zmin(), zmax());
+  const vw = V.W / c.z, vh = V.H / c.z, half = V.maxW / 2 + 14 / c.z;
+  if (half * 2 <= vw + 0.5) c.x = -vw / 2; else c.x = clamp(c.x, -half, half - vw);
+  c.y = clamp(c.y, -vh * 0.35, Math.max(-vh * 0.35, V.docH - vh * 0.65));
+}
+function camMoved(){
+  V.moving = true; clearTimeout(V.settleT); V.settleT = setTimeout(settle, 150);
+  req(true, true); updatePgInfo();
+}
+function settle(){ V.moving = false; V.zooming = false; req(true, true); if (NB) lsSet('quire.view.' + NB.id, V.cam) }
+function zoomAt(sx, sy, nz){
+  const c = V.cam; nz = clamp(nz, zmin(), zmax());
+  const wx = sx / c.z + c.x, wy = sy / c.z + c.y;
+  c.z = nz; c.x = wx - sx / nz; c.y = wy - sy / nz; clampCam(); camMoved(); showZoom(nz);
+}
+let zoomT = 0;
+function showZoom(z){ const e = $('#zoomchip'); e.textContent = Math.round(z / zmin() * 100) + '%'; e.classList.add('on'); clearTimeout(zoomT); zoomT = setTimeout(() => e.classList.remove('on'), 700) }
+function fitWidth(){
+  const cp = curPage(); const z = zmin();
+  V.cam.z = z; V.cam.x = -V.W / z / 2; if (cp) V.cam.y = cp.top - 16 / z; clampCam(); camMoved(); showZoom(z);
+}
+const toW = (sx, sy) => [sx / V.cam.z + V.cam.x, sy / V.cam.z + V.cam.y];
+function pageAt(wx, wy){ for (const p of pages) if (wx >= p.left && wx <= p.left + p.w && wy >= p.top && wy <= p.top + p.h) return p; return null }
+function curPage(){
+  if (!pages.length) return null;
+  const cy = V.cam.y + V.H / V.cam.z / 2; let best = pages[0], bd = 1e18;
+  for (const p of pages) { const d = cy < p.top ? p.top - cy : cy > p.top + p.h ? cy - p.top - p.h : 0; if (d < bd) { bd = d; best = p } }
+  return best;
+}
+let lastPgTxt = '';
+function updatePgInfo(){
+  const cp = curPage(); const t = cp ? (pages.indexOf(cp) + 1) + ' / ' + pages.length : '';
+  if (t !== lastPgTxt) { lastPgTxt = t; $('#pgInfo').textContent = t; markCurThumb() }
+}
+
+/* ---------- frame scheduling ---------- */
+let needB = false, needO = false, rafId = 0;
+function req(b = true, o = true){ needB = needB || b; needO = needO || o; if (!rafId) rafId = requestAnimationFrame(frame) }
+function frame(){ rafId = 0; if (!NB) return; if (needB) { needB = false; drawBase() } if (needO) { needO = false; drawOv() } }
+function invalidate(p){ const ch = caches.get(p.id); if (ch) ch.dirty = true; p._th = true; thumbSoon() }
+function dropCaches(){ for (const ch of caches.values()) { ch.cv.width = 0; ch.cv.height = 0 } caches.clear() }
+
+/* ---------- page rendering ---------- */
+function drawTemplate(c, p, pal, scale){
+  const w = p.w, h = p.h, t = p.tpl; if (t === 'blank') return;
+  const lw = Math.max(0.85, 1 / scale);
+  c.save(); c.lineWidth = lw; c.strokeStyle = pal.line; c.fillStyle = pal.dot; c.beginPath();
+  if (t === 'grid') {
+    const g = 25; for (let x = g; x < w; x += g) { c.moveTo(x, 0); c.lineTo(x, h) } for (let y = g; y < h; y += g) { c.moveTo(0, y); c.lineTo(w, y) } c.stroke();
+  } else if (t === 'dots') {
+    const g = 25, r = Math.max(1.25, 1.1 / scale);
+    for (let y = g; y < h; y += g) for (let x = g; x < w; x += g) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832) } c.fill();
+  } else if (t === 'lined' || t === 'narrow') {
+    const g = t === 'lined' ? 34 : 27;
+    for (let y = 104; y < h - 24; y += g) { c.moveTo(0, y); c.lineTo(w, y) } c.stroke();
+    c.beginPath(); c.strokeStyle = pal.mar; c.moveTo(96, 0); c.lineTo(96, h); c.stroke();
+  } else if (t === 'cornell') {
+    const top = 120, cue = Math.round(w * 0.28), sum = h - 200;
+    for (let y = top + 30; y < sum - 4; y += 30) { c.moveTo(cue, y); c.lineTo(w, y) } c.stroke();
+    c.beginPath(); c.lineWidth = lw * 2; c.strokeStyle = pal.mar;
+    c.moveTo(0, top); c.lineTo(w, top); c.moveTo(cue, top); c.lineTo(cue, sum); c.moveTo(0, sum); c.lineTo(w, sum); c.stroke();
+  } else if (t === 'music') {
+    for (let y = 110; y + 40 < h - 50; y += 92) for (let k = 0; k < 5; k++) { c.moveTo(60, y + k * 10); c.lineTo(w - 60, y + k * 10) }
+    c.stroke();
+  }
+  c.restore();
+}
+function pathSmooth(c, P, straight){
+  const n = P.length / 3;
+  c.beginPath(); c.moveTo(P[0], P[1]);
+  if (n === 1) { c.lineTo(P[0] + 0.01, P[1]); return }
+  if (straight || n === 2) { for (let i = 3; i < P.length; i += 3) c.lineTo(P[i], P[i + 1]); return }
+  for (let i = 3; i < P.length - 3; i += 3) c.quadraticCurveTo(P[i], P[i + 1], (P[i] + P[i + 3]) / 2, (P[i + 1] + P[i + 4]) / 2);
+  c.lineTo(P[P.length - 3], P[P.length - 2]);
+}
+function fillOutline(c, P, w){
+  const n = P.length / 3;
+  if (n < 2) { c.beginPath(); c.arc(P[0], P[1], Math.max(0.3, w * pw(P[2]) / 2), 0, 6.2832); c.fill(); return }
+  const L = new Array(n * 2), R = new Array(n * 2), A = new Array(n), RR = new Array(n);
+  let pdx = 0, pdy = 0;
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(i - 1, 0) * 3, b = Math.min(i + 1, n - 1) * 3, k = i * 3;
+    let dx = P[b] - P[a], dy = P[b + 1] - P[a + 1]; const len = Math.hypot(dx, dy);
+    if (len < 1e-6) { dx = pdx; dy = pdy } else { dx /= len; dy /= len; pdx = dx; pdy = dy }
+    const r = Math.max(0.25, w * pw(P[k + 2]) / 2); RR[i] = r; A[i] = Math.atan2(dx, -dy);
+    L[i * 2] = P[k] - dy * r; L[i * 2 + 1] = P[k + 1] + dx * r; R[i * 2] = P[k] + dy * r; R[i * 2 + 1] = P[k + 1] - dx * r;
+  }
+  c.beginPath(); c.moveTo(L[0], L[1]);
+  for (let i = 1; i < n - 1; i++) c.quadraticCurveTo(L[i * 2], L[i * 2 + 1], (L[i * 2] + L[i * 2 + 2]) / 2, (L[i * 2 + 1] + L[i * 2 + 3]) / 2);
+  c.lineTo(L[n * 2 - 2], L[n * 2 - 1]);
+  const e = (n - 1) * 3; c.arc(P[e], P[e + 1], RR[n - 1], A[n - 1], A[n - 1] - Math.PI, true);
+  for (let i = n - 2; i > 0; i--) c.quadraticCurveTo(R[i * 2], R[i * 2 + 1], (R[i * 2] + R[i * 2 - 2]) / 2, (R[i * 2 + 1] + R[i * 2 - 1]) / 2);
+  c.lineTo(R[0], R[1]);
+  c.arc(P[0], P[1], RR[0], A[0] + Math.PI, A[0], true);
+  c.closePath(); c.fill();
+}
+function drawPen(c, s){
+  if (s.s === 'f' && !s.sh) { c.fillStyle = s.c; fillOutline(c, s.pts, s.w); return }
+  c.strokeStyle = s.c; c.lineWidth = s.w; c.lineCap = 'round'; c.lineJoin = 'round';
+  pathSmooth(c, s.pts, s.sh); c.stroke();
+}
+function drawHL(c, s){ c.strokeStyle = s.c; c.lineWidth = s.w; c.lineCap = 'round'; c.lineJoin = 'round'; pathSmooth(c, s.pts, s.sh); c.stroke() }
+const tctx = document.createElement('canvas').getContext('2d');
+function textLines(c, t){
+  c.font = `500 ${t.fs}px Manrope, system-ui, sans-serif`;
+  const out = [];
+  for (const para of String(t.t).split('\n')) {
+    let line = '';
+    for (const word of para.split(/(\s+)/)) {
+      const test = line + word;
+      if (line.trim() && c.measureText(test).width > t.w) { out.push(line.trimEnd()); line = word.trimStart() } else line = test;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function textH(t){ if (t._h == null) t._h = Math.max(1, textLines(tctx, t).length) * t.fs * 1.3; return t._h }
+function drawText(c, t){
+  const L = textLines(c, t); c.fillStyle = t.c; c.textBaseline = 'top';
+  for (let i = 0; i < L.length; i++) c.fillText(L[i], t.x, t.y + i * t.fs * 1.3);
+  t._h = Math.max(1, L.length) * t.fs * 1.3;
+}
+function itemBB(o){
+  if (o.pts) return o.bb;
+  if (o.img) return [o.x, o.y, o.x + o.w, o.y + o.h];
+  return [o.x, o.y, o.x + o.w, o.y + textH(o)];
+}
+const vis = (b, cl) => !cl || !(b[2] < cl[0] || b[0] > cl[2] || b[3] < cl[1] || b[1] > cl[3]);
+function drawItems(c, p, list, cl){
+  const pal = PAPER[p.pc] || PAPER.white, hide = V.hide;
+  for (const o of list) if (o.img && !(hide && hide.has(o)) && vis(itemBB(o), cl)) {
+    const im = imgFor(o);
+    if (im) c.drawImage(im, o.x, o.y, o.w, o.h); else { c.fillStyle = 'rgba(128,128,128,.15)'; c.fillRect(o.x, o.y, o.w, o.h) }
+  }
+  c.save(); c.globalCompositeOperation = pal.dark ? 'source-over' : 'multiply'; c.globalAlpha = pal.dark ? HL_A_DARK : HL_A_LIGHT;
+  for (const s of list) if (s.k === 'h' && !(hide && hide.has(s)) && vis(s.bb, cl)) drawHL(c, s);
+  c.restore();
+  for (const s of list) if (s.k === 'p' && !(hide && hide.has(s)) && vis(s.bb, cl)) drawPen(c, s);
+  for (const t of list) if (t.fs && !(hide && hide.has(t)) && vis(itemBB(t), cl)) drawText(c, t);
+}
+function renderPage(c, p, cl, scale){
+  const pal = PAPER[p.pc] || PAPER.white;
+  c.fillStyle = pal.bg; c.fillRect(0, 0, p.w, p.h);
+  if (p.bg) { const im = imgFor(p.bg); if (im) c.drawImage(im, 0, 0, p.w, p.h) }
+  drawTemplate(c, p, pal, scale);
+  drawItems(c, p, p.i, cl); drawItems(c, p, p.s, cl); drawItems(c, p, p.t, cl);
+}
+function onImagesLoaded(){ for (const ch of caches.values()) ch.dirty = true; for (const p of pages) p._th = true; req(true, false); thumbSoon() }
+function buildCache(p, scale){
+  let ch = caches.get(p.id);
+  if (!ch) { ch = {cv: document.createElement('canvas')}; caches.set(p.id, ch) }
+  const w = Math.ceil(p.w * scale), h = Math.ceil(p.h * scale);
+  if (ch.cv.width !== w || ch.cv.height !== h) { ch.cv.width = w; ch.cv.height = h }
+  const c = ch.cv.getContext('2d'); c.setTransform(scale, 0, 0, scale, 0, 0);
+  renderPage(c, p, null, scale);
+  ch.scale = scale; ch.dirty = false; ch.t = performance.now();
+  let total = 0; for (const c2 of caches.values()) total += c2.cv.width * c2.cv.height;
+  const lru = [...caches.entries()].filter(([id]) => id !== p.id).sort((a, b) => a[1].t - b[1].t);
+  while (total > CACHE_BUDGET && lru.length) { const [id, o] = lru.shift(); total -= o.cv.width * o.cv.height; o.cv.width = 0; o.cv.height = 0; caches.delete(id) }
+  return ch;
+}
+function drawBase(){
+  const c = bctx, d = V.dpr, {x, y, z} = V.cam;
+  c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = V.desk; c.fillRect(0, 0, V.W, V.H);
+  const y0 = y, y1 = y + V.H / z, target = z * d;
+  for (const p of pages) {
+    if (p.top + p.h < y0 || p.top > y1) continue;
+    const sx = (p.left - x) * z, sy = (p.top - y) * z, sw = p.w * z, sh = p.h * z;
+    c.fillStyle = 'rgba(0,0,0,.06)'; c.fillRect(sx - 1, sy - 1, sw + 2, sh + 3);
+    c.fillStyle = 'rgba(0,0,0,.07)'; c.fillRect(sx, sy + 2, sw, sh + 2);
+    let ch = caches.get(p.id);
+    const area = p.w * p.h, fits = area * target * target <= CACHE_PX, still = !V.zooming && !V.moving;
+    if (fits || !still) {
+      const want = Math.min(target, Math.sqrt(CACHE_PX / area));
+      if (!ch || ch.dirty) ch = buildCache(p, still ? want : Math.min(want, ch && ch.scale ? Math.max(ch.scale, 1) : want));
+      else if (still && Math.abs(ch.scale - want) > 0.01) ch = buildCache(p, want);
+      ch.t = performance.now(); p._direct = false;
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(ch.cv, sx, sy, sw, sh);
+      continue;
+    }
+    p._direct = true;
+    c.save(); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip();
+    c.setTransform(d * z, 0, 0, d * z, d * sx, d * sy);
+    renderPage(c, p, [x - p.left, y - p.top, x - p.left + V.W / z, y - p.top + V.H / z], target);
+    c.restore();
+  }
+  if (V.addY < y1 && V.addY + ADD_H > y0) {
+    const ax = (-V.addW / 2 - x) * z, ay = (V.addY - y) * z, aw = V.addW * z, ah = (ADD_H - 40) * z;
+    c.save(); c.strokeStyle = 'rgba(120,120,130,.55)'; c.setLineDash([8, 7]); c.lineWidth = 1.5;
+    c.strokeRect(ax + .5, ay + .5, aw, ah); c.setLineDash([]);
+    c.fillStyle = 'rgba(100,100,110,.9)'; c.font = '700 15px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (ah > 24) c.fillText('+  Add page', ax + aw / 2, ay + ah / 2);
+    c.restore();
+  }
+}
+function patchCache(p, r){
+  const ch = caches.get(p.id); p._th = true; thumbSoon();
+  if (!ch || ch.dirty) { invalidate(p); return }
+  const k = ch.scale, x0 = Math.max(0, Math.floor(r[0] * k) - 2) / k, y0 = Math.max(0, Math.floor(r[1] * k) - 2) / k, x1 = (Math.ceil(r[2] * k) + 2) / k, y1 = (Math.ceil(r[3] * k) + 2) / k;
+  const c = ch.cv.getContext('2d'); c.save(); c.setTransform(k, 0, 0, k, 0, 0);
+  c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); renderPage(c, p, [x0, y0, x1, y1], k); c.restore();
+}
+function paintStrokeToCache(p, s){
+  const ch = caches.get(p.id); if (!ch || ch.dirty) return;
+  const c = ch.cv.getContext('2d'); c.setTransform(ch.scale, 0, 0, ch.scale, 0, 0);
+  drawItems(c, p, [s], null);
+}
+
+/* ---------- overlay (live ink, lasso, selection, cursors) ---------- */
+let hover = null, laser = [];
+function liveStroke(a){
+  if (a.snapped) return {k: a.k, s: 'b', c: a.c, w: shapeW(a), sh: 1, pts: a.shapePts};
+  let pts = a.pts;
+  if (a.pred && a.pred.length) { pts = pts.slice(); for (const q of a.pred) pts.push(q[0], q[1], a.fp) }
+  return {k: a.k, s: a.s, c: a.c, w: a.w, sh: 0, pts};
+}
+function pageScreen(p){ const z = V.cam.z; return [(p.left - V.cam.x) * z, (p.top - V.cam.y) * z, p.w * z, p.h * z] }
+function drawOv(){
+  const c = octx, d = V.dpr, z = V.cam.z, a = act;
+  c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, V.W, V.H);
+  if (a && a.type === 'stroke') {
+    const p = a.page, [ox, oy, w, h] = pageScreen(p);
+    c.save(); c.beginPath(); c.rect(ox, oy, w, h); c.clip();
+    c.setTransform(d * z, 0, 0, d * z, d * ox, d * oy);
+    const ls = liveStroke(a);
+    if (ls.k === 'h') { const dark = PAPER[p.pc]?.dark; c.globalAlpha = dark ? HL_A_DARK : HL_A_LIGHT; drawHL(c, ls) } else drawPen(c, ls);
+    c.restore();
+    if (a.flash) { const k = (performance.now() - a.flash) / 300; if (k < 1) { c.save(); c.globalAlpha = 0.35 * (1 - k); c.setTransform(d * z, 0, 0, d * z, d * ox, d * oy); c.strokeStyle = '#2547f5'; c.lineWidth = shapeW(a) + 8 / z; c.lineCap = c.lineJoin = 'round'; pathSmooth(c, a.shapePts, true); c.stroke(); c.restore(); req(false, true) } }
+  }
+  if (a && a.type === 'lasso') {
+    const [ox, oy] = pageScreen(a.page), L = a.path;
+    c.save(); c.beginPath(); c.moveTo(ox + L[0] * z, oy + L[1] * z);
+    for (let i = 2; i < L.length; i += 2) c.lineTo(ox + L[i] * z, oy + L[i + 1] * z);
+    c.closePath(); c.fillStyle = 'rgba(37,71,245,.06)'; c.fill();
+    c.setLineDash([6, 5]); c.lineWidth = 1.6; c.strokeStyle = '#2547f5'; c.stroke(); c.restore();
+  }
+  if (sel) {
+    const p = sel.page, [ox, oy] = pageScreen(p);
+    let b = sel.bb;
+    if (a && (a.type === 'move' || a.type === 'scale')) {
+      c.save(); c.beginPath(); const [px, py, pw2, ph] = pageScreen(p); c.rect(px, py, pw2, ph); c.clip();
+      c.setTransform(d * z, 0, 0, d * z, d * ox, d * oy);
+      if (a.type === 'move') c.translate(a.dx || 0, a.dy || 0);
+      else { c.translate(a.bb0[0], a.bb0[1]); c.scale(a.k || 1, a.k || 1); c.translate(-a.bb0[0], -a.bb0[1]) }
+      const keep = V.hide; V.hide = null; drawItems(c, p, [...sel.items], null); V.hide = keep;
+      c.restore();
+      b = selXfBB(a);
+    }
+    const x0 = ox + b[0] * z - 6, y0 = oy + b[1] * z - 6, x1 = ox + b[2] * z + 6, y1 = oy + b[3] * z + 6;
+    c.save(); c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = '#2547f5'; c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.setLineDash([]);
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x1, y1, 9, 0, 6.2832); c.fill(); c.lineWidth = 2.5; c.stroke(); c.restore();
+  }
+  const cur = a && a.type === 'erase' ? a.cur : (!a && hover ? hover : null);
+  if (cur) {
+    const t = T.tool;
+    if (t === 'er') { c.beginPath(); c.arc(cur.x, cur.y, Math.max(3, T.er.size / 2 * z), 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.35)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(60,60,70,.8)'; c.stroke() }
+    else if (cur.pen && (t === 'pen' || t === 'hl' || t === 'shape')) {
+      const cfg = t === 'hl' ? T.hl : T.pen;
+      c.beginPath(); c.arc(cur.x, cur.y, Math.max(2, cfg.size * z / 2), 0, 6.2832); c.fillStyle = cfg.color; c.globalAlpha = t === 'hl' ? 0.5 : 0.8; c.fill(); c.globalAlpha = 1;
+    }
+  }
+  if (laser.length) {
+    const now = performance.now(); laser = laser.filter(q => now - q.t < 900);
+    if (laser.length) {
+      c.save(); c.lineCap = c.lineJoin = 'round';
+      for (let i = 1; i < laser.length; i++) {
+        const q0 = laser[i - 1], q1 = laser[i]; if (q1.t - q0.t > 120) continue;
+        const al = 1 - (now - q1.t) / 900;
+        c.globalAlpha = al; c.strokeStyle = 'rgba(255,59,48,.35)'; c.lineWidth = 12;
+        c.beginPath(); c.moveTo((q0.x - V.cam.x) * z, (q0.y - V.cam.y) * z); c.lineTo((q1.x - V.cam.x) * z, (q1.y - V.cam.y) * z); c.stroke();
+        c.strokeStyle = '#ff3b30'; c.lineWidth = 4; c.stroke();
+      }
+      const l = laser[laser.length - 1]; c.globalAlpha = 1; c.fillStyle = '#ff3b30'; c.beginPath(); c.arc((l.x - V.cam.x) * z, (l.y - V.cam.y) * z, 5, 0, 6.2832); c.fill();
+      c.restore(); req(false, true);
+    }
+  }
+  if (TE) posTed();
+  if (sel && !(a && (a.type === 'move' || a.type === 'scale'))) posSelMenu();
+}
+
+/* ---------- input ---------- */
+const ptrs = new Map();
+let lastPen = 0, act = null, gest = null, penSeen = settings.pencilOnly === 'on', sel = null, momentum = 0, clip = null, TE = null;
+const pencilOnly = () => settings.pencilOnly === 'on' || (settings.pencilOnly === 'auto' && penSeen);
+const spt = e => [e.clientX - V.rect.left, e.clientY - V.rect.top];
+const touchList = () => [...ptrs.values()].filter(p => p.type === 'touch' || p.pan);
+function pressureOf(e){ if (e.pointerType === 'pen') return e.pressure > 0 ? Math.min(1, e.pressure) : 0.35; return 0.5 }
+
+ov.addEventListener('pointerdown', onDown);
+ov.addEventListener('pointermove', onMove);
+ov.addEventListener('pointerup', e => onUp(e, false));
+ov.addEventListener('pointercancel', e => onUp(e, true));
+ov.addEventListener('pointerleave', e => { if (!ptrs.has(e.pointerId) && hover) { hover = null; req(false, true) } });
+ov.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+ov.addEventListener('touchmove', e => e.preventDefault(), {passive: false});
+ov.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => { if (e.target === ov) e.preventDefault() });
+ov.addEventListener('wheel', e => {
+  e.preventDefault(); stopMomentum();
+  const [x, y] = spt(e);
+  if (e.ctrlKey || e.metaKey) { V.zooming = true; zoomAt(x, y, V.cam.z * Math.exp(-e.deltaY * 0.01)) }
+  else { V.cam.x += e.deltaX / V.cam.z; V.cam.y += e.deltaY / V.cam.z; clampCam(); camMoved() }
+}, {passive: false});
+
+function onDown(e){
+  e.preventDefault(); stopMomentum();
+  if (TE) commitText();
+  const [x, y] = spt(e);
+  const P = {id: e.pointerId, type: e.pointerType, x, y, x0: x, y0: y, t0: performance.now()};
+  ptrs.set(e.pointerId, P);
+  try { ov.setPointerCapture(e.pointerId) } catch {}
+  hideTray(); closeMenu();
+  if (e.pointerType === 'pen') {
+    penSeen = true; hover = null; lastPen = performance.now();
+    if (gest) { gest = null; V.zooming = false }
+    if (act && act.ptype === 'touch') cancelAct();
+    for (const [id, q] of ptrs) if (q.type === 'touch') ptrs.delete(id);
+  }
+  if (e.pointerType === 'touch') {
+    if ((act && act.ptype === 'pen') || performance.now() - lastPen < 350) { ptrs.delete(e.pointerId); return }
+    if (act && act.ptype === 'touch') {
+      if (performance.now() - act.t0 < 250 || act.n < 8) cancelAct(); else { ptrs.delete(e.pointerId); return }
+    }
+    if (pencilOnly() || touchList().length >= 2 || gest) { gestureStart(); return }
+  } else if (e.pointerType === 'mouse' && e.button !== 0) { P.pan = true; gestureStart(); return }
+  if (act) return;
+  if (gest && e.pointerType === 'mouse') return;
+  beginAct(P, e);
+}
+function onMove(e){
+  const P = ptrs.get(e.pointerId);
+  if (!P) {
+    if ((e.pointerType === 'pen' || e.pointerType === 'mouse') && !e.buttons) { const [x, y] = spt(e); hover = {x, y, pen: e.pointerType === 'pen' || T.tool === 'er'}; req(false, true) }
+    return;
+  }
+  if (act && act.pid === e.pointerId) {
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (list.length) for (const ev of list) actMove(ev); else actMove(e);
+    if (act && act.type === 'stroke' && !act.snapped && e.getPredictedEvents) {
+      const pr = e.getPredictedEvents(); act.pred = pr.slice(-2).map(ev => { const [x, y] = spt(ev), [wx, wy] = toW(x, y); return [wx - act.page.left, wy - act.page.top] });
+    }
+    req(false, true); return;
+  }
+  const [x, y] = spt(e); P.x = x; P.y = y;
+  if (gest) gestureMove();
+}
+function onUp(e, cancelled){
+  if (e.pointerType === 'pen') lastPen = performance.now();
+  const P = ptrs.get(e.pointerId); if (!P) return;
+  ptrs.delete(e.pointerId);
+  if (act && act.pid === e.pointerId) {
+    if (cancelled && act.ptype === 'touch') cancelAct(); else endAct();
+    return;
+  }
+  if (gest) gestureEnd(P);
+}
+function gestureStart(){
+  if (!gest) gest = {t0: performance.now(), moved: false, maxN: 0, vx: 0, vy: 0, prev: null};
+  gest.maxN = Math.max(gest.maxN, touchList().length); gest.prev = null; gestureMove();
+}
+function gestureMove(){
+  const ts = touchList(); if (!ts.length) return;
+  let cx = 0, cy = 0; for (const p of ts) { cx += p.x; cy += p.y } cx /= ts.length; cy /= ts.length;
+  let spr = 0; if (ts.length > 1) { for (const p of ts) spr += Math.hypot(p.x - cx, p.y - cy); spr /= ts.length }
+  for (const p of ts) if (Math.hypot(p.x - p.x0, p.y - p.y0) > 10) gest.moved = true;
+  const now = performance.now(), pv = gest.prev;
+  if (pv && pv.n === ts.length) {
+    const c = V.cam; let z = c.z;
+    if (ts.length > 1 && pv.sp > 4 && gest.moved) { z = clamp(z * spr / pv.sp, zmin(), zmax()); if (Math.abs(z - c.z) > 1e-4) { V.zooming = true; gest.zoomed = true; showZoom(z) } }
+    const wx = pv.cx / c.z + c.x, wy = pv.cy / c.z + c.y;
+    c.z = z; c.x = wx - cx / z; c.y = wy - cy / z; clampCam(); camMoved();
+    const dt = Math.max(1, now - pv.t);
+    gest.vx = 0.7 * ((cx - pv.cx) / dt) + 0.3 * gest.vx; gest.vy = 0.7 * ((cy - pv.cy) / dt) + 0.3 * gest.vy; gest.lt = now;
+  }
+  gest.prev = {n: ts.length, cx, cy, sp: spr, t: now};
+}
+function gestureEnd(P){
+  if (touchList().length) { gest.prev = null; gestureMove(); return }
+  const g = gest; gest = null;
+  if (!g.moved && performance.now() - g.t0 < 380) {
+    if (g.maxN === 2 && settings.tapUndo) return undo();
+    if (g.maxN === 3 && settings.tapUndo) return redo();
+    if (g.maxN === 1 && !P.pan && performance.now() - lastPen > 800) return tapAt(P.x, P.y);
+  }
+  if (g.moved && !g.zoomed && g.maxN <= 2 && performance.now() - (g.lt || 0) < 60 && Math.hypot(g.vx, g.vy) > 0.25) startMomentum(g.vx, g.vy);
+}
+function startMomentum(vx, vy){
+  let last = performance.now();
+  const step = t => {
+    const dt = Math.min(34, t - last); last = t;
+    const f = Math.pow(0.945, dt / 16); vx *= f; vy *= f;
+    const c = V.cam; c.x -= vx * dt / c.z; c.y -= vy * dt / c.z; clampCam(); camMoved();
+    momentum = Math.hypot(vx, vy) > 0.03 ? requestAnimationFrame(step) : 0;
+  };
+  momentum = requestAnimationFrame(step);
+}
+function stopMomentum(){ if (momentum) cancelAnimationFrame(momentum); momentum = 0 }
+
+function beginAct(P, e){
+  const [wx, wy] = toW(P.x, P.y), tool = T.tool;
+  const b = {pid: P.id, ptype: P.type, t0: performance.now(), n: 0, sx: P.x, sy: P.y};
+  if (sel) {
+    const h = selHit(P.x, P.y);
+    if (h) { act = {...b, type: h, wx0: wx, wy0: wy, bb0: sel.bb.slice(), dx: 0, dy: 0, k: 1}; V.hide = sel.items; invalidate(sel.page); $('#selmenu').hidden = true; req(true, true); return }
+    clearSel();
+  }
+  if (tool === 'laser') { act = {...b, type: 'laser'}; laserAdd(P.x, P.y); return }
+  if (tool === 'er') { act = {...b, type: 'erase', before: new Map(), lx: wx, ly: wy, cur: {x: P.x, y: P.y}}; eraseMove(wx, wy); return }
+  const page = pageAt(wx, wy);
+  if (!page) { act = {...b, type: 'tap'}; return }
+  const lx = wx - page.left, ly = wy - page.top;
+  if (tool === 'pen' || tool === 'hl' || tool === 'shape') {
+    const hl = tool === 'hl', cfg = hl ? T.hl : T.pen, p = pressureOf(e);
+    act = {...b, type: 'stroke', tool, page, k: hl ? 'h' : 'p', s: hl || tool === 'shape' ? 'b' : T.pen.style, c: cfg.color, w: cfg.size,
+      pts: [lx, ly, p], fx: lx, fy: ly, fp: p, ax: P.x, ay: P.y, snapped: null, lastRaw: null, pred: null};
+    armHold();
+    ov.classList.toggle('mul', hl && !(PAPER[page.pc] || {}).dark);
+  } else if (tool === 'lasso') act = {...b, type: 'lasso', page, path: [lx, ly]};
+  else if (tool === 'text') act = {...b, type: 'textTap', page, lx, ly};
+}
+function actMove(ev){
+  const a = act, [x, y] = spt(ev); a.n++;
+  if (a.type === 'stroke') {
+    const [wx, wy] = toW(x, y), lx = wx - a.page.left, ly = wy - a.page.top;
+    if (a.snapped) { if (a.snapped.t === 'line') { snapLineTo(lx, ly); } return }
+    const p = pressureOf(ev);
+    const k = 1 - clamp(settings.stab, 0, 100) / 100 * 0.8;
+    a.fx += (lx - a.fx) * k; a.fy += (ly - a.fy) * k; a.fp += (p - a.fp) * 0.5;
+    a.lastRaw = [lx, ly];
+    const P = a.pts, L = P.length, dx = a.fx - P[L - 3], dy = a.fy - P[L - 2], md = 0.4 / V.cam.z;
+    if (dx * dx + dy * dy >= md * md) P.push(a.fx, a.fy, a.fp);
+    if (Math.hypot(x - a.ax, y - a.ay) > 5) { a.ax = x; a.ay = y; armHold() }
+  } else if (a.type === 'erase') { a.cur = {x, y}; const [wx, wy] = toW(x, y); eraseMove(wx, wy) }
+  else if (a.type === 'lasso') {
+    const [wx, wy] = toW(x, y), L = a.path, lx = wx - a.page.left, ly = wy - a.page.top;
+    if (Math.hypot(lx - L[L.length - 2], ly - L[L.length - 1]) > 2 / V.cam.z) L.push(lx, ly);
+  } else if (a.type === 'move' || a.type === 'scale') selDragMove(x, y);
+  else if (a.type === 'laser') laserAdd(x, y);
+  else if (Math.hypot(x - a.sx, y - a.sy) > 12) a.moved = true;
+}
+function endAct(){
+  const a = act; act = null; clearTimeout(a.holdT); ov.classList.remove('mul');
+  if (a.type === 'stroke') {
+    if (!a.snapped && a.lastRaw) {
+      const P = a.pts, [lx, ly] = a.lastRaw, L = P.length;
+      if (Math.hypot(lx - P[L - 3], ly - P[L - 2]) > 0.3) { P.push((P[L - 3] + lx) / 2, (P[L - 2] + ly) / 2, a.fp, lx, ly, a.fp) }
+    }
+    if (!a.snapped && a.tool === 'shape') { const r = recognize(a.pts); if (r) setSnap(a, r) }
+    const st = a.snapped ? mkStroke({k: a.k, s: 'b', c: a.c, w: shapeW(a), sh: 1, pts: a.shapePts}) : mkStroke({k: a.k, s: a.s, c: a.c, w: a.w, pts: a.pts});
+    addStroke(a.page, st);
+  } else if (a.type === 'erase') finishErase(a);
+  else if (a.type === 'lasso') finishLasso(a);
+  else if (a.type === 'move' || a.type === 'scale') finishSelDrag(a);
+  else if (a.type === 'tap' && !a.moved) tapAt(a.sx, a.sy);
+  else if (a.type === 'textTap' && !a.moved) textAt(a.page, a.lx, a.ly);
+  req(false, true);
+}
+function cancelAct(){ if (!act) return; clearTimeout(act.holdT); if (act.type === 'erase') finishErase(act); if (act.type === 'move' || act.type === 'scale') { V.hide = null; invalidate(sel.page); showSelMenu() } act = null; ov.classList.remove('mul'); req(true, true) }
+function tapAt(sx, sy){
+  const [wx, wy] = toW(sx, sy);
+  if (wy >= V.addY && wy <= V.addY + ADD_H - 40 && Math.abs(wx) <= V.addW / 2) { addPageAt(pages.length); return }
+  if (sel) { clearSel(); return }
+  const p = pageAt(wx, wy); if (!p) return;
+  if (T.tool === 'text') textAt(p, wx - p.left, wy - p.top);
+  else if (T.tool === 'lasso' && clip) openMenu({x: sx + V.rect.left, y: sy + V.rect.top}, [{l: 'Paste here', i: 'paste', f: () => pasteAt(p, wx - p.left, wy - p.top)}]);
+}
+function laserAdd(sx, sy){ const [wx, wy] = toW(sx, sy); laser.push({x: wx, y: wy, t: performance.now()}); req(false, true) }
+
+/* ---------- hold-to-snap shape recognition ---------- */
+function armHold(){
+  const a = act; clearTimeout(a.holdT);
+  if (settings.snap && a.tool !== 'shape') a.holdT = setTimeout(() => { if (act === a && !a.snapped) { const r = recognize(a.pts); if (r) setSnap(a, r) } }, settings.holdMs);
+}
+function avgP(P){ let s = 0, n = 0; for (let i = 2; i < P.length; i += 3) { s += P[i]; n++ } return n ? s / n : 0.5 }
+function shapeW(a){ return a.k === 'p' && a.s === 'f' ? a.w * pw(a.avgP) * 0.92 : a.w }
+function setSnap(a, r){
+  a.snapped = r; a.avgP = avgP(a.pts);
+  a.shapePts = densify(r.v, r.closed, a.avgP);
+  a.flash = performance.now(); req(false, true);
+}
+function snapLineTo(lx, ly){
+  const a = act, s = a.snapped.v[0];
+  let dx = lx - s[0], dy = ly - s[1]; const len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), st = Math.PI / 4, near = Math.round(ang / st) * st;
+  if (Math.abs(ang - near) < 0.07) { dx = Math.cos(near) * len; dy = Math.sin(near) * len }
+  a.snapped.v = [s, [s[0] + dx, s[1] + dy]]; a.shapePts = densify(a.snapped.v, false, a.avgP);
+}
+function densify(v, closed, p){
+  const out = [], pts = closed ? [...v, v[0]] : v;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+    for (let k = 0; k < n; k++) out.push(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, p);
+  }
+  const l = pts[pts.length - 1]; out.push(l[0], l[1], p);
+  return out;
+}
+function rdp(pts, eps){
+  if (pts.length < 3) return pts.slice();
+  const [ax, ay] = pts[0], [bx, by] = pts[pts.length - 1];
+  let md = -1, mi = 0;
+  for (let i = 1; i < pts.length - 1; i++) { const d = d2seg(pts[i][0], pts[i][1], ax, ay, bx, by); if (d > md) { md = d; mi = i } }
+  if (md > eps * eps) { const l = rdp(pts.slice(0, mi + 1), eps), r = rdp(pts.slice(mi), eps); return l.slice(0, -1).concat(r) }
+  return [pts[0], pts[pts.length - 1]];
+}
+function d2seg(px, py, ax, ay, bx, by){
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0; t = clamp(t, 0, 1);
+  const x = ax + t * dx - px, y = ay + t * dy - py; return x * x + y * y;
+}
+function polyErr(pts, poly){ let m = 0; for (const [x, y] of pts) { let b = 1e18; for (let i = 0; i < poly.length - 1; i++) b = Math.min(b, d2seg(x, y, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1])); m = Math.max(m, b) } return Math.sqrt(m) }
+function turn(a, b, c){ const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]]; const l = Math.hypot(...v1) * Math.hypot(...v2) || 1; return Math.acos(clamp((v1[0] * v2[0] + v1[1] * v2[1]) / l, -1, 1)) }
+function recognize(P){
+  const n = P.length / 3; if (n < 3) return null;
+  const pts = []; for (let i = 0; i < P.length; i += 3) pts.push([P[i], P[i + 1]]);
+  let len = 0, mnx = 1e9, mny = 1e9, mxx = -1e9, mxy = -1e9;
+  for (let i = 0; i < n; i++) { const [x, y] = pts[i]; if (i) len += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]); mnx = Math.min(mnx, x); mny = Math.min(mny, y); mxx = Math.max(mxx, x); mxy = Math.max(mxy, y) }
+  if (len < 12) return null;
+  const s = pts[0], e = pts[n - 1], gap = Math.hypot(e[0] - s[0], e[1] - s[1]), bw = mxx - mnx, bh = mxy - mny, D = Math.hypot(bw, bh);
+  if (gap / len > 0.93) {
+    let ang = Math.atan2(e[1] - s[1], e[0] - s[0]); const st = Math.PI / 4, near = Math.round(ang / st) * st, L = gap;
+    if (Math.abs(ang - near) < 0.07) ang = near;
+    return {t: 'line', v: [s, [s[0] + Math.cos(ang) * L, s[1] + Math.sin(ang) * L]], closed: false};
+  }
+  const closed = gap < Math.max(0.24 * D, 10) && len > 1.6 * D;
+  if (closed) {
+    const cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2, rx = Math.max(bw / 2, 1), ry = Math.max(bh / 2, 1);
+    let m = 0, m2 = 0; for (const [x, y] of pts) { const r = Math.hypot((x - cx) / rx, (y - cy) / ry); m += r; m2 += r * r }
+    m /= n; const sd = Math.sqrt(Math.max(0, m2 / n - m * m));
+    let far = 0, fd = 0; for (let i = 0; i < n; i++) { const d = Math.hypot(pts[i][0] - s[0], pts[i][1] - s[1]); if (d > fd) { fd = d; far = i } }
+    const eps = Math.max(0.065 * D, 3);
+    let poly = rdp(pts.slice(0, far + 1), eps).slice(0, -1).concat(rdp(pts.slice(far).concat([s]), eps)).slice(0, -1);
+    let changed = true;
+    while (changed && poly.length > 3) {
+      changed = false;
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[(i - 1 + poly.length) % poly.length], b = poly[i], c = poly[(i + 1) % poly.length];
+        if (turn(a, b, c) > 2.55 || Math.hypot(b[0] - c[0], b[1] - c[1]) < 0.1 * D) { poly.splice(i, 1); changed = true; break }
+      }
+    }
+    const fit = polyErr(pts, [...poly, poly[0]]);
+    if ((poly.length === 3 || poly.length === 4) && fit < 0.085 * D && sd > 0.06) {
+      if (poly.length === 4) {
+        const axis = poly.every((q, i) => { const r = poly[(i + 1) % 4], a = Math.abs(Math.atan2(r[1] - q[1], r[0] - q[0])) % (Math.PI / 2); return a < 0.22 || a > Math.PI / 2 - 0.22 });
+        if (axis) { const xs = poly.map(q => q[0]).sort((a, b) => a - b), ys = poly.map(q => q[1]).sort((a, b) => a - b); const x0 = (xs[0] + xs[1]) / 2, x1 = (xs[2] + xs[3]) / 2, y0 = (ys[0] + ys[1]) / 2, y1 = (ys[2] + ys[3]) / 2; return {t: 'rect', v: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true} }
+      }
+      return {t: 'poly', v: poly, closed: true};
+    }
+    if (sd < 0.11) {
+      let a = rx, b = ry; if (Math.abs(a - b) / Math.max(a, b) < 0.14) a = b = (a + b) / 2;
+      const v = []; for (let i = 0; i < 72; i++) { const t = i / 72 * Math.PI * 2; v.push([cx + Math.cos(t) * a, cy + Math.sin(t) * b]) }
+      return {t: 'ellipse', v, closed: true};
+    }
+    if (poly.length >= 5 && poly.length <= 6 && fit < 0.07 * D) return {t: 'poly', v: poly, closed: true};
+    return null;
+  }
+  const poly = rdp(pts, Math.max(0.05 * len, 3));
+  if (poly.length <= 4 && polyErr(pts, poly) < 0.04 * len) return {t: 'polyline', v: poly, closed: false};
+  return null;
+}
+
+/* ---------- edits, undo ---------- */
+let undoS = [], redoS = [];
+const snapPage = p => ({s: p.s, i: p.i, t: p.t, tpl: p.tpl, pc: p.pc, bm: p.bm, bg: p.bg});
+function pushUndo(u){ undoS.push(u); if (undoS.length > 300) undoS.shift(); redoS = []; updUR() }
+function commit(p, before){ pushUndo({t: 'pc', p, b: before, a: snapPage(p)}); touchPage(p) }
+function updUR(){ $('#bUndo').disabled = !undoS.length; $('#bRedo').disabled = !redoS.length }
+function applyU(u, w){
+  if (u.t === 'pc') { Object.assign(u.p, u[w]); invalidate(u.p); touchPage(u.p) }
+  else if (u.t === 'pages') setPages(u[w]);
+  else if (u.t === 'multi') for (const x of (w === 'b' ? [...u.list].reverse() : u.list)) applyU(x, w);
+}
+function undo(){ if (TE) commitText(); const u = undoS.pop(); if (!u) return; clearSel(); applyU(u, 'b'); redoS.push(u); updUR(); req(true, true); toast('Undo', 700) }
+function redo(){ const u = redoS.pop(); if (!u) return; clearSel(); applyU(u, 'a'); undoS.push(u); updUR(); req(true, true); toast('Redo', 700) }
+function addStroke(p, st){
+  const before = snapPage(p); p.s = [...p.s, st]; commit(p, before);
+  paintStrokeToCache(p, st); p._th = true; thumbSoon();
+  if (p._direct && !V.moving && !needB) {
+    const c = bctx, d = V.dpr, z = V.cam.z, [sx, sy, sw, sh] = pageScreen(p);
+    c.save(); c.setTransform(d, 0, 0, d, 0, 0); c.beginPath(); c.rect(sx, sy, sw, sh); c.clip();
+    c.setTransform(d * z, 0, 0, d * z, d * sx, d * sy); drawItems(c, p, [st], null); c.restore();
+  } else req(true, false);
+}
+
+/* ---------- eraser ---------- */
+function eraseMove(wx, wy){
+  const a = act, r = T.er.size / 2, x0 = a.lx, y0 = a.ly; a.lx = wx; a.ly = wy;
+  for (const p of pages) {
+    if (Math.max(x0, wx) + r < p.left || Math.min(x0, wx) - r > p.left + p.w || Math.max(y0, wy) + r < p.top || Math.min(y0, wy) - r > p.top + p.h) continue;
+    const ax = x0 - p.left, ay = y0 - p.top, bx = wx - p.left, by = wy - p.top;
+    const cb = [Math.min(ax, bx) - r, Math.min(ay, by) - r, Math.max(ax, bx) + r, Math.max(ay, by) + r];
+    let changed = false, dr = null; const out = [];
+    const grow = b => { dr = dr ? [Math.min(dr[0], b[0]), Math.min(dr[1], b[1]), Math.max(dr[2], b[2]), Math.max(dr[3], b[3])] : b.slice() };
+    for (const s of p.s) {
+      if (!vis(s.bb, cb)) { out.push(s); continue }
+      const res = eraseStroke(s, ax, ay, bx, by, r);
+      if (res === s) { out.push(s); continue }
+      changed = true; for (const t of res) out.push(t);
+      grow(T.er.mode === 'stroke' ? s.bb : [cb[0] - s.w * 2, cb[1] - s.w * 2, cb[2] + s.w * 2, cb[3] + s.w * 2]);
+    }
+    if (changed) { if (!a.before.has(p)) a.before.set(p, snapPage(p)); p.s = out; patchCache(p, dr) }
+  }
+  req(true, true);
+}
+function eraseStroke(s, ax, ay, bx, by, r){
+  const P = s.pts, n = P.length / 3, rr = r + s.w * (s.k === 'h' ? 0.35 : 0.5), r2 = rr * rr, whole = T.er.mode === 'stroke';
+  let hit = false; const segs = []; let cur = [];
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1];
+    const inside = d2seg(x, y, ax, ay, bx, by) < r2;
+    if (!inside && i > 0) {
+      const mx = (x + P[i * 3 - 3]) / 2, my = (y + P[i * 3 - 2]) / 2;
+      if (d2seg(mx, my, ax, ay, bx, by) < r2) { if (whole) return []; hit = true; if (cur.length) { segs.push(cur); cur = [] } }
+    }
+    if (inside) { if (whole) return []; hit = true; if (cur.length) { segs.push(cur); cur = [] } }
+    else cur.push(x, y, P[i * 3 + 2]);
+  }
+  if (!hit) return s;
+  if (cur.length) segs.push(cur);
+  return segs.filter(g => g.length >= 6).map(g => mkStroke({k: s.k, s: s.s, c: s.c, w: s.w, sh: s.sh, pts: g}));
+}
+function finishErase(a){
+  const list = []; for (const [p, b] of a.before) { list.push({t: 'pc', p, b, a: snapPage(p)}); touchPage(p) }
+  if (list.length) pushUndo(list.length === 1 ? list[0] : {t: 'multi', list});
+  req(true, true);
+}
+
+/* ---------- lasso & selection ---------- */
+function pip(x, y, L){
+  let inn = false;
+  for (let i = 0, j = L.length - 2; i < L.length; j = i, i += 2) {
+    const xi = L[i], yi = L[i + 1], xj = L[j], yj = L[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inn = !inn;
+  }
+  return inn;
+}
+function unionBB(items){ let b = [1e9, 1e9, -1e9, -1e9]; for (const o of items) { const q = itemBB(o); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] } return b }
+function finishLasso(a){
+  const L = a.path, p = a.page;
+  if (L.length < 8) { if (clip) tapAt(a.sx, a.sy); return }
+  let lb = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < L.length; i += 2) lb = [Math.min(lb[0], L[i]), Math.min(lb[1], L[i + 1]), Math.max(lb[2], L[i]), Math.max(lb[3], L[i + 1])];
+  const items = [];
+  for (const s of p.s) {
+    if (!vis(s.bb, lb)) continue;
+    const n = s.pts.length / 3, step = Math.max(1, Math.floor(n / 40)); let ins = 0, tot = 0;
+    for (let i = 0; i < n; i += step) { tot++; if (pip(s.pts[i * 3], s.pts[i * 3 + 1], L)) ins++ }
+    if (tot && ins / tot >= 0.5) items.push(s);
+  }
+  for (const o of [...p.i, ...p.t]) { const b = itemBB(o); if (pip((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, L)) items.push(o) }
+  if (items.length) setSel(p, items);
+}
+function setSel(p, items){ sel = {page: p, items: new Set(items)}; sel.bb = unionBB(items); showSelMenu(); req(false, true) }
+function clearSel(){ if (!sel) return; sel = null; $('#selmenu').hidden = true; req(false, true) }
+function selScreen(){ const [ox, oy] = pageScreen(sel.page), z = V.cam.z, b = sel.bb; return [ox + b[0] * z - 6, oy + b[1] * z - 6, ox + b[2] * z + 6, oy + b[3] * z + 6] }
+function selHit(x, y){
+  const [x0, y0, x1, y1] = selScreen();
+  if (Math.hypot(x - x1, y - y1) < 26) return 'scale';
+  if (x > x0 - 8 && x < x1 + 8 && y > y0 - 8 && y < y1 + 8) return 'move';
+  return null;
+}
+function selDragMove(x, y){
+  const a = act, [wx, wy] = toW(x, y);
+  if (a.type === 'move') { a.dx = wx - a.wx0; a.dy = wy - a.wy0 }
+  else {
+    const p = sel.page, lx = wx - p.left, ly = wy - p.top, b = a.bb0;
+    const d0 = Math.hypot(b[2] - b[0], b[3] - b[1]) || 1; a.k = clamp(Math.hypot(lx - b[0], ly - b[1]) / d0, 0.1, 12);
+  }
+  req(false, true);
+}
+function selXfBB(a){ const b = a.bb0; if (a.type === 'move') return [b[0] + a.dx, b[1] + a.dy, b[2] + a.dx, b[3] + a.dy]; const k = a.k; return [b[0], b[1], b[0] + (b[2] - b[0]) * k, b[1] + (b[3] - b[1]) * k] }
+function xform(o, f, k){
+  if (o.pts) { const P = o.pts.slice(); for (let i = 0; i < P.length; i += 3) { const [x, y] = f(P[i], P[i + 1]); P[i] = x; P[i + 1] = y } return mkStroke({...o, pts: P, w: o.w * k, _d: null}) }
+  const [x, y] = f(o.x, o.y);
+  if (o.img) return {...o, x, y, w: o.w * k, h: o.h * k};
+  return {...o, x, y, w: o.w * k, fs: o.fs * k, _h: undefined};
+}
+function finishSelDrag(a){
+  const p = sel.page; V.hide = null;
+  const moved = a.type === 'move' ? Math.hypot(a.dx, a.dy) * V.cam.z > 1 : Math.abs(a.k - 1) > 0.005;
+  if (moved) {
+    const b = a.bb0, f = a.type === 'move' ? (x, y) => [x + a.dx, y + a.dy] : (x, y) => [b[0] + (x - b[0]) * a.k, b[1] + (y - b[1]) * a.k];
+    const k = a.type === 'move' ? 1 : a.k;
+    replaceItems(p, [...sel.items], o => xform(o, f, k));
+  }
+  invalidate(p); showSelMenu(); req(true, true);
+}
+function replaceItems(p, list, fn){
+  const before = snapPage(p), map = new Map(); for (const o of list) map.set(o, fn(o));
+  p.s = p.s.map(o => map.get(o) || o); p.i = p.i.map(o => map.get(o) || o); p.t = p.t.map(o => map.get(o) || o);
+  commit(p, before); invalidate(p);
+  sel.items = new Set(map.values()); sel.bb = unionBB(sel.items);
+}
+function delSel(){
+  if (!sel) return; const p = sel.page, it = sel.items, before = snapPage(p);
+  p.s = p.s.filter(o => !it.has(o)); p.i = p.i.filter(o => !it.has(o)); p.t = p.t.filter(o => !it.has(o));
+  commit(p, before); invalidate(p); clearSel(); req(true, true);
+}
+function cloneItem(o, dx = 0, dy = 0){
+  if (o.pts) { const P = o.pts.slice(); for (let i = 0; i < P.length; i += 3) { P[i] += dx; P[i + 1] += dy } return mkStroke({...o, pts: P, _d: null}) }
+  return {...o, id: uid(o.img ? 'm' : 't'), x: o.x + dx, y: o.y + dy, _h: undefined};
+}
+function copySel(cut){ if (!sel) return; clip = {items: [...sel.items].map(o => cloneItem(o)), bb: sel.bb.slice()}; toast(cut ? 'Cut' : 'Copied', 900); if (cut) delSel() }
+function addItems(p, items){
+  const before = snapPage(p);
+  p.s = [...p.s, ...items.filter(o => o.pts)]; p.i = [...p.i, ...items.filter(o => o.img)]; p.t = [...p.t, ...items.filter(o => o.fs)];
+  commit(p, before); invalidate(p); setSel(p, items); req(true, true);
+}
+function dupSel(){ if (!sel) return; const items = [...sel.items].map(o => cloneItem(o, 24, 24)); addItems(sel.page, items) }
+function pasteAt(p, lx, ly){
+  if (!clip) return; const b = clip.bb, dx = lx - (b[0] + b[2]) / 2, dy = ly - (b[1] + b[3]) / 2;
+  setTool('lasso'); addItems(p, clip.items.map(o => cloneItem(o, dx, dy)));
+}
+function recolorSel(c){ if (!sel) return; replaceItems(sel.page, [...sel.items].filter(o => o.pts || o.fs), o => o.pts ? mkStroke({...o, c, _d: o._d}) : {...o, c}); req(true, true) }
+function showSelMenu(){
+  const m = $('#selmenu'); if (!sel) { m.hidden = true; return }
+  const hasInk = [...sel.items].some(o => o.pts || o.fs);
+  const cols = hasInk ? ['#1b1c1f', '#1f4fd1', '#d62e2e', '#15803d', '#f97316', '#7c3aed'] : [];
+  m.innerHTML = `<button class="ib" data-a="cut" title="Cut" aria-label="Cut">${ic('cut')}</button><button class="ib" data-a="copy" title="Copy" aria-label="Copy">${ic('copy')}</button><button class="ib" data-a="dup" title="Duplicate" aria-label="Duplicate">${ic('plus')}</button><button class="ib" data-a="del" title="Delete" aria-label="Delete" style="color:var(--danger)">${ic('trash')}</button>` +
+    cols.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Recolor"></button>`).join('');
+  m.hidden = false; posSelMenu();
+}
+function posSelMenu(){
+  const m = $('#selmenu'); if (m.hidden || !sel) return;
+  const [x0, y0, x1, y1] = selScreen(), mw = m.offsetWidth, mh = m.offsetHeight;
+  let x = clamp((x0 + x1) / 2 - mw / 2, 8, V.W - mw - 8), y = y0 - mh - 14;
+  if (y < 8) y = Math.min(y1 + 16, V.H - mh - 90);
+  m.style.left = x + 'px'; m.style.top = y + 'px';
+}
+$('#selmenu').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) return recolorSel(b.dataset.c);
+  ({cut: () => copySel(true), copy: () => copySel(false), dup: dupSel, del: delSel})[b.dataset.a]?.();
+});
+
+/* ---------- text boxes ---------- */
+const ted = $('#ted');
+function textAt(p, lx, ly){
+  const hit = [...p.t].reverse().find(t => { const b = itemBB(t); return lx >= b[0] - 8 && lx <= b[2] + 8 && ly >= b[1] - 8 && ly <= b[3] + 8 });
+  if (hit) return editText(p, hit);
+  const fs = T.text.fs, x = clamp(lx, 10, p.w - 120), w = Math.min(460, p.w - x - 24);
+  editText(p, {id: uid('t'), x, y: clamp(ly - fs * 0.65, 4, p.h - fs * 1.4), w, t: '', fs, c: T.text.color}, true);
+}
+function editText(p, t, isNew){
+  commitText(); clearSel();
+  TE = {page: p, t, isNew: !!isNew}; V.hide = new Set([t]); invalidate(p);
+  ted.value = t.t; ted.hidden = false; posTed(); req(true, true);
+  try { ted.focus({preventScroll: true}) } catch {}
+  setTimeout(() => { if (TE && document.activeElement !== ted) ted.focus({preventScroll: true}); posTed() }, 0);
+}
+function posTed(){
+  if (!TE) return;
+  const {page, t} = TE, z = V.cam.z, fsz = t.fs * z, real = Math.max(16, fsz), k = fsz / real;
+  ted.style.left = ((page.left + t.x - V.cam.x) * z - 3) + 'px'; ted.style.top = ((page.top + t.y - V.cam.y) * z - 3) + 'px';
+  ted.style.transformOrigin = '0 0'; ted.style.transform = `scale(${k})`;
+  ted.style.fontSize = real + 'px'; ted.style.width = ((t.w * z + 6) / k) + 'px'; ted.style.color = t.c;
+  ted.style.height = 'auto'; ted.style.height = (ted.scrollHeight + 2) + 'px';
+}
+function commitText(){
+  if (!TE) return;
+  const {page, t, isNew} = TE, v = ted.value.replace(/\s+$/, '');
+  TE = null; ted.hidden = true; ted.blur(); V.hide = null;
+  if (!v.trim()) { if (!isNew) { const b = snapPage(page); page.t = page.t.filter(x => x !== t); commit(page, b) } }
+  else if (isNew || v !== t.t) { const b = snapPage(page), nt = {...t, t: v, _h: undefined}; page.t = isNew ? [...page.t, nt] : page.t.map(x => x === t ? nt : x); commit(page, b) }
+  invalidate(page); req(true, true);
+}
+ted.addEventListener('input', posTed);
+ted.addEventListener('blur', () => setTimeout(() => { if (TE && document.activeElement !== ted) commitText() }, 120));
+ted.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); commitText() } e.stopPropagation() });
+
+/* ---------- saving ---------- */
+const dirty = new Set(); let saveT = 0;
+function touchPage(p){ p.rev = Date.now(); dirty.add(p); clearTimeout(saveT); saveT = setTimeout(flush, 600) }
+async function flush(){
+  clearTimeout(saveT);
+  if (!NB) return;
+  const ps = [...dirty]; dirty.clear();
+  try {
+    for (const p of ps) if (pages.includes(p)) await Repo.savePg(serPage(p));
+    if (ps.length) await saveMeta();
+  } catch (e) { for (const p of ps) dirty.add(p) }
+}
+async function saveMeta(){ NB.order = pages.map(p => p.id); NB.count = pages.length; NB.updated = Date.now(); await Repo.saveNb(NB) }
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush() });
+window.addEventListener('pagehide', () => flush());
+
+/* ---------- pages ---------- */
+function newPage(like){
+  const sz = SIZES[NB.size] || SIZES.letter;
+  return {id: uid('p'), nb: NB.id, w: like ? like.w : sz[0], h: like ? like.h : sz[1], tpl: like ? like.tpl : NB.tpl, pc: like ? like.pc : NB.pc, bg: null, bm: false, rev: Date.now(), s: [], i: [], t: []};
+}
+function setPages(list){
+  const old = new Set(pages), now = new Set(list);
+  for (const p of pages) if (!now.has(p)) { dirty.delete(p); Repo.delPg(NB.id, p.id); const ch = caches.get(p.id); if (ch) { ch.cv.width = 0; caches.delete(p.id) } }
+  pages = list.slice();
+  for (const p of pages) if (!old.has(p)) touchPage(p);
+  layout(); clampCam(); saveMeta(); updatePgInfo(); renderThumbs(); req(true, true);
+}
+function changePages(list){ clearSel(); pushUndo({t: 'pages', b: pages.slice(), a: list.slice()}); setPages(list) }
+function addPageAt(i, like){
+  const ref = like || pages[Math.max(0, Math.min(i, pages.length) - 1)] || null;
+  const p = newPage(ref ? {w: ref.w, h: ref.h, tpl: ref.tpl, pc: ref.pc} : null);
+  const list = pages.slice(); list.splice(i, 0, p); changePages(list); goPage(p);
+}
+function dupPage(p){
+  const c = {...p, id: uid('p'), rev: Date.now(), s: p.s.map(s => mkStroke({...s, _d: s._d})), i: p.i.map(o => ({...o, id: uid('m')})), t: p.t.map(o => ({...o, id: uid('t')})), bg: p.bg ? {...p.bg} : null};
+  const list = pages.slice(); list.splice(pages.indexOf(p) + 1, 0, c); changePages(list); goPage(c);
+}
+function delPage(p){
+  if (pages.length === 1) { const b = snapPage(p); p.s = []; p.i = []; p.t = []; commit(p, b); invalidate(p); req(); toast('Page cleared'); return }
+  changePages(pages.filter(x => x !== p)); toast('Page deleted — tap undo to bring it back', 2600);
+}
+function movePage(p, d){ const i = pages.indexOf(p), j = i + d; if (j < 0 || j >= pages.length) return; const l = pages.slice(); l.splice(i, 1); l.splice(j, 0, p); changePages(l) }
+function goPage(p){ V.cam.y = p.top - 16 / V.cam.z; clampCam(); camMoved() }
+
+/* ============ tool dock & tray ============ */
+const toolCfg = t => (t === 'pen' || t === 'shape') ? T.pen : t === 'hl' ? T.hl : t === 'text' ? T.text : null;
+const sizeCfg = t => (t === 'pen' || t === 'shape') ? T.pen : t === 'hl' ? T.hl : t === 'er' ? T.er : t === 'text' ? T.text : null;
+const sKey = cfg => cfg === T.text ? 'fs' : 'size';
+const okColor = c => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : '#2547f5';
+function ci(cfg){ if (cfg.ci == null || cfg.colors[cfg.ci] !== cfg.color) { const k = cfg.colors.indexOf(cfg.color); cfg.ci = k < 0 ? -1 : k } return cfg.ci }
+function si(cfg){ const v = cfg[sKey(cfg)]; if (cfg.si == null || cfg.sizes[cfg.si] !== v) { const k = cfg.sizes.indexOf(v); cfg.si = k < 0 ? -1 : k } return cfg.si }
+function setTool(t){
+  if (TE) commitText();
+  if (t !== 'lasso') clearSel();
+  T.tool = t; saveTools(); renderDock(); hover = null; req(false, true);
+}
+function renderDock(){
+  const t = T.tool, cc = toolCfg(t), sc = sizeCfg(t);
+  for (const b of document.querySelectorAll('#dock .t[data-t]')) {
+    const on = b.dataset.t === t; b.setAttribute('aria-pressed', on);
+    b.style.setProperty('--tc', on && cc ? cc.color : 'var(--acc)');
+  }
+  $('#qcol').innerHTML = cc ? cc.colors.map((c, i) => `<button class="swb" data-ci="${i}" aria-pressed="${i === ci(cc)}" aria-label="Color ${i + 1}"><span class="sw" style="background:${okColor(c)}"></span></button>`).join('') : '';
+  const dots = [6, 10, 15];
+  $('#qsz').innerHTML = sc ? sc.sizes.map((v, i) => `<button class="szb" data-si="${i}" aria-pressed="${i === si(sc)}" aria-label="Size ${i + 1}"><i style="width:${dots[i]}px;height:${dots[i]}px"></i></button>`).join('') : '';
+  $('#sep1').hidden = !cc && !sc; $('#sep2').hidden = !cc || !sc;
+}
+$('#dock').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'bImg') { hideTray(); $('#fImg').click(); return }
+  if (b.dataset.t) { if (T.tool === b.dataset.t) toggleTray(); else { setTool(b.dataset.t); hideTray() } return }
+  if (b.dataset.ci != null) {
+    const cfg = toolCfg(T.tool), i = +b.dataset.ci;
+    if (ci(cfg) === i) toggleTray(); else { cfg.ci = i; cfg.color = cfg.colors[i]; saveTools(); renderDock(); hideTray() }
+  }
+  if (b.dataset.si != null) {
+    const cfg = sizeCfg(T.tool), i = +b.dataset.si;
+    if (si(cfg) === i) toggleTray(); else { cfg.si = i; cfg[sKey(cfg)] = cfg.sizes[i]; saveTools(); renderDock(); hideTray() }
+  }
+});
+function hideTray(){ $('#tray').hidden = true }
+function toggleTray(){ $('#tray').hidden ? openTray() : hideTray() }
+function segHTML(id, opts, cur){ return `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')}</div>` }
+function colorsHTML(list, cur){ return `<div class="cgrid">${list.map(c => `<button data-col="${c}" style="background:${c}" aria-pressed="${c.toLowerCase() === String(cur).toLowerCase()}" aria-label="${c}"></button>`).join('')}<label title="Custom color"><input type="color" id="tCustom" value="${okColor(cur).slice(0, 7)}" aria-label="Custom color"></label></div>` }
+function rngHTML(id, label, min, max, step, val){ return `<div class="rng"><span style="font-weight:700;font-size:14px;width:84px">${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${val}</output></div>` }
+function openTray(){
+  const t = T.tool, tr = $('#tray'); let h = '';
+  if (t === 'pen' || t === 'shape') {
+    h = `<h3>${t === 'shape' ? 'Shape pen — every stroke snaps to a clean line or shape' : 'Pen'}</h3>` + (t === 'pen' ? segHTML('tStyle', [['f', 'Fountain'], ['b', 'Ballpoint']], T.pen.style) : '') +
+      colorsHTML(PEN_COLORS, T.pen.color) + '<canvas class="prev" id="tPrev"></canvas>' + rngHTML('tSize', 'Thickness', 0.4, 14, 0.1, T.pen.size) + rngHTML('tStab', 'Smoothing', 0, 100, 1, settings.stab) +
+      `<p class="hint">Hold your Pencil still for a moment at the end of a stroke and it straightens into a line, rectangle, circle, triangle or polygon. Keep holding a line and move to rotate or stretch it.</p>`;
+  } else if (t === 'hl') {
+    h = '<h3>Highlighter</h3>' + colorsHTML(HL_COLORS, T.hl.color) + '<canvas class="prev" id="tPrev"></canvas>' + rngHTML('tSize', 'Thickness', 4, 48, 1, T.hl.size) +
+      `<p class="hint">Highlights sit underneath your ink. Hold at the end for a perfectly straight highlight.</p>`;
+  } else if (t === 'er') {
+    h = '<h3>Eraser</h3>' + segHTML('tEr', [['precise', 'Precise'], ['stroke', 'Whole stroke']], T.er.mode) + rngHTML('tSize', 'Size', 3, 80, 1, T.er.size) +
+      `<button class="btn" id="tClear" style="justify-content:center">${ic('trash')}Clear this page</button>`;
+  } else if (t === 'text') {
+    h = '<h3>Text</h3>' + colorsHTML(PEN_COLORS, T.text.color) + rngHTML('tSize', 'Font size', 10, 80, 1, T.text.fs) + `<p class="hint">Tap on the page to add a text box, or tap an existing one to edit it.</p>`;
+  } else if (t === 'lasso') {
+    h = `<h3>Lasso</h3><p class="hint">Draw a loop around ink, text or images. Drag the selection to move it, drag the round handle to resize, or use the bar to cut, copy, duplicate, recolor or delete.</p>` + (clip ? `<button class="btn" id="tPaste" style="justify-content:center">${ic('paste')}Paste on this page</button>` : '');
+  } else if (t === 'laser') h = `<h3>Laser pointer</h3><p class="hint">Point at things while presenting or sharing your screen. The trail fades on its own and is never saved.</p>`;
+  tr.innerHTML = h; tr.hidden = false; drawPrev();
+}
+function drawPrev(){
+  const cv = $('#tPrev'); if (!cv) return;
+  const t = T.tool, d = V.dpr || window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * d; cv.height = h * d; const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  const P = []; for (let i = 0; i <= 60; i++) { const k = i / 60; P.push(20 + k * (w - 40), h / 2 + Math.sin(k * Math.PI * 2) * h * 0.22, 0.25 + 0.6 * Math.sin(k * Math.PI)) }
+  if (t === 'hl') { c.globalAlpha = HL_A_LIGHT; drawHL(c, {c: T.hl.color, w: Math.min(T.hl.size, h * 0.6), pts: P, sh: 0}) }
+  else drawPen(c, mkStroke({k: 'p', s: t === 'shape' ? 'b' : T.pen.style, c: T.pen.color, w: T.pen.size, pts: P}));
+}
+$('#tray').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const t = T.tool;
+  if (b.dataset.col) { pickColor(b.dataset.col); return }
+  if (b.closest('#tStyle')) { T.pen.style = b.dataset.v; saveTools(); openTray(); return }
+  if (b.closest('#tEr')) { T.er.mode = b.dataset.v; saveTools(); openTray(); return }
+  if (b.id === 'tClear') { const p = curPage(); if (p) { const bf = snapPage(p); p.s = []; p.i = []; p.t = []; commit(p, bf); invalidate(p); req() } hideTray(); return }
+  if (b.id === 'tPaste') { const p = curPage(); if (p) { const [x, y] = toW(V.W / 2, V.H / 2); pasteAt(p, x - p.left, y - p.top) } hideTray() }
+});
+function pickColor(c){
+  const cfg = toolCfg(T.tool); if (!cfg) return;
+  let i = ci(cfg); if (i < 0) i = 0;
+  cfg.colors[i] = c; cfg.color = c; cfg.ci = i; saveTools(); renderDock();
+  for (const b of document.querySelectorAll('#tray [data-col]')) b.setAttribute('aria-pressed', b.dataset.col === c);
+  drawPrev();
+}
+$('#tray').addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'tCustom') return pickColor(el.value);
+  if (el.id === 'tSize') {
+    const cfg = sizeCfg(T.tool), v = +el.value; let i = si(cfg); if (i < 0) i = 1;
+    cfg.sizes[i] = v; cfg[sKey(cfg)] = v; cfg.si = i; saveTools(); renderDock();
+  }
+  if (el.id === 'tStab') { settings.stab = +el.value; saveSettings() }
+  if (el.nextElementSibling && el.nextElementSibling.tagName === 'OUTPUT') el.nextElementSibling.textContent = el.value;
+  drawPrev();
+});
+
+/* ============ menus, dialogs ============ */
+function openMenu(at, items){
+  const m = $('#menu');
+  m.innerHTML = items.map((it, k) => it === '-' ? '<hr>' : `<button data-k="${k}" class="${it.d ? 'd' : ''}" role="menuitem">${it.i ? ic(it.i) : ''}<span>${esc(it.l)}</span></button>`).join('');
+  m.hidden = false; $('#scrim').hidden = false;
+  let x, y;
+  if (at instanceof Element) { const r = at.getBoundingClientRect(); x = r.right - m.offsetWidth; y = r.bottom + 6 } else { x = at.x; y = at.y }
+  m.style.left = clamp(x, 8, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = clamp(y, 8, innerHeight - m.offsetHeight - 8) + 'px';
+  m.onclick = e => { const b = e.target.closest('button'); if (!b) return; closeMenu(); items[+b.dataset.k].f() };
+}
+function closeMenu(){ $('#menu').hidden = true; $('#scrim').hidden = true }
+$('#scrim').addEventListener('pointerdown', e => { e.preventDefault(); closeMenu() });
+let modalDone = null;
+function modal(html, mount){
+  const m = $('#modal'), s = m.firstElementChild; s.innerHTML = html; m.hidden = false;
+  return new Promise(res => { modalDone = v => { m.hidden = true; s.innerHTML = ''; modalDone = null; res(v) }; if (mount) mount(s, modalDone) });
+}
+$('#modal').addEventListener('pointerdown', e => { if (e.target.id === 'modal' && modalDone && !$('#modal').dataset.lock) modalDone(null) });
+function confirmBox(title, body, ok = 'Delete', danger = true){
+  return modal(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn ${danger ? 'dang' : 'pri'}" data-ok>${esc(ok)}</button></div>`,
+    (s, done) => { s.querySelector('[data-x]').onclick = () => done(false); s.querySelector('[data-ok]').onclick = () => done(true) });
+}
+function promptBox(title, value, ok = 'Save'){
+  return modal(`<h2>${esc(title)}</h2><input class="txt" id="pIn" maxlength="120"><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>${esc(ok)}</button></div>`,
+    (s, done) => {
+      const i = s.querySelector('#pIn'); i.value = value || ''; setTimeout(() => { i.focus(); i.select() }, 30);
+      const go = () => done(i.value.trim() || null);
+      s.querySelector('[data-x]').onclick = () => done(null); s.querySelector('[data-ok]').onclick = go;
+      i.onkeydown = e => { if (e.key === 'Enter') go() };
+    });
+}
+function progressBox(title){
+  const m = $('#modal'); m.dataset.lock = '1';
+  modal(`<h2>${esc(title)}</h2><p id="prT">Starting…</p><div class="prog"><i id="prB"></i></div>`);
+  return {set(f, t){ const b = $('#prB'); if (b) b.style.width = Math.round(f * 100) + '%'; if (t != null && $('#prT')) $('#prT').textContent = t }, close(){ delete m.dataset.lock; if (modalDone) modalDone(null) }};
+}
+function drawPaperTile(cv, tpl, pc){
+  const d = window.devicePixelRatio || 1, w = (cv.clientWidth || 90) * d, sc = w / 850;
+  cv.width = Math.round(w); cv.height = Math.round(1100 * sc);
+  const c = cv.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0); const pal = PAPER[pc] || PAPER.white;
+  c.fillStyle = pal.bg; c.fillRect(0, 0, 850, 1100); drawTemplate(c, {w: 850, h: 1100, tpl}, pal, sc * 1.6);
+}
+function paperHTML(tpl, pc){
+  return `<div><h3>Paper</h3><div class="papers">${TEMPLATES.map(([v, l]) => `<button data-tpl="${v}" aria-pressed="${v === tpl}"><canvas data-pt="${v}"></canvas>${l}</button>`).join('')}</div></div>
+  <div><h3>Paper color</h3><div class="pcols">${Object.entries(PAPER).map(([k, p]) => `<button data-pc="${k}" aria-pressed="${k === pc}"><i style="background:${p.bg}"></i>${p.name}</button>`).join('')}</div></div>`;
+}
+function wirePaper(s, st){
+  const draw = () => s.querySelectorAll('[data-pt]').forEach(cv => drawPaperTile(cv, cv.dataset.pt, st.pc));
+  requestAnimationFrame(draw);
+  s.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tpl) { st.tpl = b.dataset.tpl; s.querySelectorAll('[data-tpl]').forEach(x => x.setAttribute('aria-pressed', x === b)) }
+    if (b.dataset.pc) { st.pc = b.dataset.pc; s.querySelectorAll('[data-pc]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw() }
+  });
+}
+async function newNotebookDialog(){
+  const last = lsGet('quire.lastnew') || {};
+  const st = {cover: last.cover || COVERS[0], tpl: last.tpl || 'dots', pc: last.pc || 'white', size: last.size || 'letter'};
+  const dflt = 'Notes ' + new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  const r = await modal(`<h2>New notebook</h2><input class="txt" id="nTitle" maxlength="120" aria-label="Notebook name">
+    <div><h3>Cover</h3><div class="covers">${COVERS.map(c => `<button data-cv="${c}" style="background:${c}" aria-pressed="${c === st.cover}" aria-label="Cover color"></button>`).join('')}</div></div>
+    ${paperHTML(st.tpl, st.pc)}
+    <div><h3>Page size</h3>${segHTML('nSize', Object.entries(SIZES).map(([k, v]) => [k, v[2]]), st.size)}</div>
+    <div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Create</button></div>`,
+    (s, done) => {
+      const ti = s.querySelector('#nTitle'); ti.value = dflt;
+      wirePaper(s, st);
+      s.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.cv) { st.cover = b.dataset.cv; s.querySelectorAll('[data-cv]').forEach(x => x.setAttribute('aria-pressed', x === b)) }
+        if (b.closest('#nSize')) { st.size = b.dataset.v; s.querySelectorAll('#nSize button').forEach(x => x.setAttribute('aria-pressed', x === b)) }
+      });
+      s.querySelector('[data-x]').onclick = () => done(null);
+      s.querySelector('[data-ok]').onclick = () => done({...st, title: ti.value.trim() || dflt});
+    });
+  if (!r) return;
+  lsSet('quire.lastnew', {cover: r.cover, tpl: r.tpl, pc: r.pc, size: r.size});
+  const id = await createNb(r); openNb(id);
+}
+async function createNb(o){
+  const id = uid('n'), now = Date.now(), sz = SIZES[o.size] || SIZES.letter;
+  const p = {id: uid('p'), nb: id, w: sz[0], h: sz[1], tpl: o.tpl, pc: o.pc, bg: null, bm: 0, rev: now, st: [], im: [], tx: []};
+  const nb = {id, title: o.title || 'Notebook', cover: o.cover || COVERS[0], tpl: o.tpl || 'blank', pc: o.pc || 'white', size: o.size || 'letter', fav: false, created: now, updated: now, order: [p.id], count: 1};
+  if (!o.empty) await Repo.savePg(p); else nb.order = [];
+  await Repo.saveNb(nb);
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch {}
+  return id;
+}
+async function paperDialog(p){
+  const st = {tpl: p.tpl, pc: p.pc, scope: 'page'};
+  const r = await modal(`<h2>Paper</h2>${paperHTML(st.tpl, st.pc)}<div>${segHTML('pScope', [['page', 'This page'], ['all', 'All pages']], 'page')}</div><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Apply</button></div>`,
+    (s, done) => {
+      wirePaper(s, st);
+      s.addEventListener('click', e => { const b = e.target.closest('#pScope button'); if (b) { st.scope = b.dataset.v; s.querySelectorAll('#pScope button').forEach(x => x.setAttribute('aria-pressed', x === b)) } });
+      s.querySelector('[data-x]').onclick = () => done(null); s.querySelector('[data-ok]').onclick = () => done(st);
+    });
+  if (!r) return;
+  const list = [];
+  for (const q of r.scope === 'all' ? pages : [p]) { const b = snapPage(q); q.tpl = r.tpl; q.pc = r.pc; list.push({t: 'pc', p: q, b, a: snapPage(q)}); invalidate(q); touchPage(q) }
+  pushUndo(list.length === 1 ? list[0] : {t: 'multi', list});
+  if (r.scope === 'all') { NB.tpl = r.tpl; NB.pc = r.pc }
+  req(true, true);
+}
+async function settingsDialog(){
+  let est = '';
+  try { const e = await navigator.storage.estimate(); est = `Using ${(e.usage / 1048576).toFixed(1)} MB on this device, with about ${(e.quota / 1073741824).toFixed(1)} GB available to Quire.` } catch {}
+  const cloud = {local: STANDALONE ? 'Notebooks are stored on this iPad and nowhere else. Back up now and then and keep the file in iCloud Drive, so you can restore everything if the iPad is lost or reset.' : 'Your account copy isn’t connected in this view, so notebooks live only in this browser on this device. Back up now and then.', syncing: 'Syncing a copy to your Claude account…', synced: 'A copy of every notebook is saved to your Claude account, so you can open them on another device.', offline: 'You’re offline. Changes are saved here and will sync when you reconnect.', full: 'Your account copy is full, so new changes stay on this device only. Export a backup to keep them safe.'}[Sync.state];
+  await modal(`<h2>Settings</h2>
+    <div class="setrow"><div><b>Draw with Apple Pencil only</b><small>When on, fingers scroll and zoom and never draw. Auto turns this on the first time your Pencil touches the screen.</small></div>${segHTML('sPen', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], settings.pencilOnly)}</div>
+    <div class="setrow"><div><b>Hold to straighten</b><small>Pause at the end of a stroke to snap it into a line or shape.</small></div><button class="tog" id="sSnap" aria-pressed="${settings.snap}" aria-label="Hold to straighten"></button></div>
+    <div class="setrow"><div><b>Tap with two fingers to undo</b><small>Three fingers redoes.</small></div><button class="tog" id="sTap" aria-pressed="${settings.tapUndo}" aria-label="Two-finger undo"></button></div>
+    ${rngHTML('sStab', 'Smoothing', 0, 100, 1, settings.stab)}
+    <div><h3>Storage</h3><p>${esc(est)} ${LS.durable ? '' : 'This browser isn’t letting Quire store notebooks on the device right now.'}</p><p style="margin-top:8px">${esc(cloud)}</p></div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn" id="sBak">${ic('share')}Back up all notebooks</button><button class="btn" id="sRes">${ic('pdf')}Restore a backup</button></div>
+    <div class="acts"><button class="btn pri" data-x>Done</button></div>`,
+    (s, done) => {
+      s.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.closest('#sPen')) { settings.pencilOnly = b.dataset.v; if (b.dataset.v !== 'auto') penSeen = b.dataset.v === 'on'; s.querySelectorAll('#sPen button').forEach(x => x.setAttribute('aria-pressed', x === b)) }
+        if (b.id === 'sSnap') { settings.snap = !settings.snap; b.setAttribute('aria-pressed', settings.snap) }
+        if (b.id === 'sTap') { settings.tapUndo = !settings.tapUndo; b.setAttribute('aria-pressed', settings.tapUndo) }
+        if (b.id === 'sBak') { done(); backupAll() }
+        if (b.id === 'sRes') { done(); $('#fBak').click() }
+        if (b.dataset.x != null) done();
+        saveSettings();
+      });
+      s.addEventListener('input', e => { if (e.target.id === 'sStab') { settings.stab = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; saveSettings() } });
+    });
+}
+
+/* ============ library ============ */
+let libFav = false, libQ = '';
+async function renderLib(){
+  let all = [];
+  try { all = (await LS.all('nb')).filter(n => n && !n.deleted) } catch {}
+  all.sort((a, b) => (b.updated || b.rev || 0) - (a.updated || a.rev || 0));
+  const list = all.filter(n => (!libFav || n.fav) && (!libQ || String(n.title).toLowerCase().includes(libQ)));
+  $('#empty').hidden = all.length > 0; $('#lbar').hidden = !all.length;
+  $('#grid').innerHTML = list.map(n => `<div class="card" data-id="${esc(n.id)}">
+    <button class="cover" data-open style="background:${okColor(n.cover)}" aria-label="Open ${esc(n.title)}"><span class="lab">${esc(n.title)}</span>${n.pdf ? '<span class="pdfb">PDF</span>' : ''}</button>
+    <button class="fav" data-fav aria-pressed="${!!n.fav}" aria-label="Favorite">${ic('star')}</button>
+    <div class="meta"><div><div class="ttl">${esc(n.title)}</div><div class="sub">${+n.count || (n.order || []).length} ${((+n.count || (n.order || []).length) === 1) ? 'page' : 'pages'} · ${esc(ago(+n.updated || +n.rev || Date.now()))}</div></div><button class="ib" data-more aria-label="Notebook options">${ic('more')}</button></div></div>`).join('')
+    || (all.length ? '<p class="hint">No notebooks match.</p>' : '');
+  $('#lnote').textContent = all.length ? `${all.length} notebook${all.length === 1 ? '' : 's'}. There’s no limit beyond your iPad’s free space.` : '';
+}
+$('#q').addEventListener('input', e => { libQ = e.target.value.trim().toLowerCase(); renderLib() });
+$('#cAll').onclick = () => { libFav = false; $('#cAll').setAttribute('aria-pressed', true); $('#cFav').setAttribute('aria-pressed', false); renderLib() };
+$('#cFav').onclick = () => { libFav = true; $('#cAll').setAttribute('aria-pressed', false); $('#cFav').setAttribute('aria-pressed', true); renderLib() };
+$('#bNew').onclick = $('#bNew2').onclick = newNotebookDialog;
+let pdfTarget = 'new';
+$('#bImport').onclick = $('#bImport2').onclick = () => { pdfTarget = 'new'; $('#fPdf').click() };
+$('#bSet').onclick = settingsDialog;
+$('#grid').addEventListener('click', async e => {
+  const b = e.target.closest('button'), card = e.target.closest('.card'); if (!b || !card) return;
+  const id = card.dataset.id, nb = await LS.get('nb', id); if (!nb) return;
+  if (b.dataset.open != null) return openNb(id);
+  if (b.dataset.fav != null) { nb.fav = !nb.fav; await Repo.saveNb(nb); return renderLib() }
+  if (b.dataset.more != null) openMenu(b, [
+    {l: 'Rename', i: 'text', f: async () => { const v = await promptBox('Rename notebook', nb.title); if (v) { nb.title = v; await Repo.saveNb(nb); renderLib() } }},
+    {l: 'Change cover', i: 'paper', f: () => coverDialog(nb)},
+    {l: 'Duplicate', i: 'copy', f: () => dupNotebook(nb)},
+    {l: 'Export as PDF', i: 'share', f: () => exportPdf(nb.id)},
+    '-',
+    {l: 'Delete notebook', i: 'trash', d: true, f: async () => { if (await confirmBox('Delete “' + nb.title + '”?', 'This removes the notebook and all its pages from this device and your account copy. It can’t be undone.')) deleteNotebook(nb) }}
+  ]);
+});
+async function coverDialog(nb){
+  const r = await modal(`<h2>Cover</h2><div class="covers">${COVERS.map(c => `<button data-cv="${c}" style="background:${c}" aria-pressed="${c === nb.cover}" aria-label="Cover color"></button>`).join('')}</div><div class="acts"><button class="btn" data-x>Cancel</button></div>`,
+    (s, done) => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; done(b.dataset.cv || null) }));
+  if (r) { nb.cover = r; await Repo.saveNb(nb); renderLib() }
+}
+async function deleteNotebook(nb){
+  nb.deleted = 1; nb.order = []; await Repo.saveNb(nb);
+  for (const p of await LS.pagesOf(nb.id)) await Repo.delPg(nb.id, p.id);
+  renderLib(); toast('Notebook deleted');
+}
+async function dupNotebook(nb){
+  const id = uid('n'), recs = await LS.pagesOf(nb.id), by = new Map(recs.map(r => [r.id, r])), order = [];
+  for (const pid of nb.order || []) { const r = by.get(pid); if (!r) continue; const np = JSON.parse(JSON.stringify(r)); np.id = uid('p'); np.nb = id; np.rev = Date.now(); order.push(np.id); await Repo.savePg(np) }
+  const n2 = {...nb, id, title: nb.title + ' copy', order, created: Date.now(), updated: Date.now(), fav: false}; delete n2._pull;
+  await Repo.saveNb(n2); renderLib();
+}
+
+/* ============ open / close notebook ============ */
+async function openNb(id){
+  let nb = await LS.get('nb', id); if (!nb) return;
+  if (nb._pull && Sync.db) {
+    const pr = progressBox('Downloading notebook'); pr.set(0.3, 'Getting the latest pages from your account…');
+    try { await Sync.pullPages(id) } catch {} pr.close(); nb = await LS.get('nb', id);
+  }
+  const recs = await LS.pagesOf(id), by = new Map(recs.map(r => [r.id, r])), order = nb.order || [];
+  const ps = order.map(x => by.get(x)).filter(Boolean); for (const r of recs) if (!order.includes(r.id)) ps.push(r);
+  NB = {...nb}; delete NB._pull;
+  pages = ps.map(desPage); undoS = []; redoS = []; sel = null; act = null; TE = null; V.hide = null;
+  $('#lib').hidden = true; $('#nbv').hidden = false; $('#nbTitle').textContent = NB.title;
+  if (!pages.length) { pages = [newPage(null)]; touchPage(pages[0]) }
+  layout(); resize();
+  const v = lsGet('quire.view.' + id);
+  if (v && v.z) V.cam = {x: v.x, y: v.y, z: v.z};
+  else { const z = zmin(); V.cam = {z, x: -V.W / z / 2, y: pages[0].top - 14 / z} }
+  clampCam(); lastPgTxt = ''; updatePgInfo(); updUR(); renderDock(); req(true, true);
+}
+async function closeNb(){
+  if (TE) commitText(); clearSel(); hideTray(); $('#side').hidden = true;
+  await flush(); NB = null; pages = []; dropCaches(); undoS = []; redoS = [];
+  $('#nbv').hidden = true; $('#lib').hidden = false; renderLib();
+}
+$('#bBack').onclick = closeNb;
+$('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
+$('#nbTitle').onclick = async () => { const v = await promptBox('Rename notebook', NB.title); if (v && NB) { NB.title = v; $('#nbTitle').textContent = v; saveMeta() } };
+$('#bPages').onclick = () => { const s = $('#side'); s.hidden = !s.hidden; renderThumbs() };
+$('#bSideX').onclick = () => { $('#side').hidden = true };
+$('#bAddEnd').onclick = () => addPageAt(pages.length);
+$('#bBmOnly').onclick = e => { bmOnly = !bmOnly; e.currentTarget.setAttribute('aria-pressed', bmOnly); renderThumbs() };
+function toggleBm(p){ const b = snapPage(p); p.bm = !p.bm; commit(p, b); renderThumbs(); toast(p.bm ? 'Page bookmarked' : 'Bookmark removed', 1200) }
+$('#bAdd').onclick = e => {
+  const p = curPage();
+  openMenu(e.currentTarget, [
+    {l: 'New page after this one', i: 'plus', f: () => addPageAt(pages.indexOf(p) + 1)},
+    {l: 'New page at the end', i: 'down', f: () => addPageAt(pages.length)},
+    {l: 'Duplicate this page', i: 'copy', f: () => dupPage(p)},
+    '-',
+    {l: 'Import PDF pages…', i: 'pdf', f: () => { pdfTarget = 'cur'; $('#fPdf').click() }},
+    {l: 'Insert image…', i: 'img', f: () => $('#fImg').click()}
+  ]);
+};
+$('#bMore').onclick = e => {
+  const p = curPage();
+  openMenu(e.currentTarget, [
+    {l: 'Paper for this page…', i: 'paper', f: () => paperDialog(p)},
+    {l: p.bm ? 'Remove bookmark' : 'Bookmark this page', i: 'bm', f: () => toggleBm(p)},
+    {l: 'Fit page to width', i: 'fit', f: fitWidth},
+    ...(clip ? [{l: 'Paste', i: 'paste', f: () => { const [x, y] = toW(V.W / 2, V.H / 2); pasteAt(p, x - p.left, y - p.top) }}] : []),
+    '-',
+    {l: 'Export notebook as PDF', i: 'share', f: () => exportPdf(NB.id)},
+    {l: 'Export this page as image', i: 'img', f: () => exportPng(p)},
+    '-',
+    {l: 'Settings', i: 'set', f: settingsDialog}
+  ]);
+};
+
+/* ============ page thumbnails ============ */
+let thumbIO = null, thumbT = 0, bmOnly = false;
+function renderThumbs(){
+  if ($('#side').hidden) return;
+  const cp = curPage(), list = $('#thumbs');
+  list.innerHTML = pages.map((p, i) => [p, i]).filter(([p]) => !bmOnly || p.bm).map(([p, i]) => `<div class="th"><button class="pv${p === cp ? ' cur' : ''}" data-go="${i}" aria-label="Go to page ${i + 1}"><canvas data-c="${i}" style="aspect-ratio:${p.w}/${p.h}"></canvas></button>${p.bm ? `<span class="bmk">${ic('bm')}</span>` : ''}<div class="row"><span>${i + 1}</span><button class="ib" data-pm="${i}" aria-label="Page ${i + 1} options">${ic('more')}</button></div></div>`).join('') || '<p class="hint">No bookmarked pages yet.</p>';
+  if (thumbIO) thumbIO.disconnect();
+  thumbIO = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) drawThumb(en.target) }, {root: list, rootMargin: '300px'});
+  list.querySelectorAll('canvas').forEach(c => thumbIO.observe(c));
+}
+function drawThumb(cv){
+  const p = pages[+cv.dataset.c]; if (!p) return;
+  const w = cv.clientWidth || 180, d = V.dpr || 1, sc = w * d / p.w;
+  cv.width = Math.round(p.w * sc); cv.height = Math.round(p.h * sc);
+  const c = cv.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0);
+  const keep = V.hide; V.hide = null; renderPage(c, p, null, sc); V.hide = keep; p._th = false;
+}
+function thumbSoon(){
+  if ($('#side').hidden) return; clearTimeout(thumbT);
+  thumbT = setTimeout(() => $('#thumbs').querySelectorAll('canvas').forEach(cv => { const p = pages[+cv.dataset.c]; if (p && p._th && cv.width > 0) drawThumb(cv) }), 450);
+}
+function markCurThumb(){ if ($('#side').hidden) return; const i = pages.indexOf(curPage()); $('#thumbs').querySelectorAll('.pv').forEach(b => b.classList.toggle('cur', +b.dataset.go === i)) }
+$('#thumbs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.go != null) { goPage(pages[+b.dataset.go]); if (V.W < 700) $('#side').hidden = true; return }
+  if (b.dataset.pm != null) {
+    const p = pages[+b.dataset.pm], i = +b.dataset.pm;
+    openMenu(b, [
+      {l: p.bm ? 'Remove bookmark' : 'Bookmark', i: 'bm', f: () => toggleBm(p)},
+      {l: 'Insert page after', i: 'plus', f: () => addPageAt(i + 1)},
+      {l: 'Duplicate page', i: 'copy', f: () => dupPage(p)},
+      {l: 'Paper…', i: 'paper', f: () => paperDialog(p)},
+      ...(i > 0 ? [{l: 'Move up', i: 'up', f: () => movePage(p, -1)}] : []),
+      ...(i < pages.length - 1 ? [{l: 'Move down', i: 'down', f: () => movePage(p, 1)}] : []),
+      {l: 'Export page as image', i: 'img', f: () => exportPng(p)},
+      '-',
+      {l: 'Delete page', i: 'trash', d: true, f: () => delPage(p)}
+    ]);
+  }
+});
+
+/* ============ files: images, PDF import/export, backup ============ */
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s) }) }
+let pdfP = null, jspdfP = null;
+function loadPdfjs(){
+  if (!pdfP) pdfP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(() => {
+    const l = window.pdfjsLib; l.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; return l;
+  }).catch(e => { pdfP = null; throw e });
+  return pdfP;
+}
+function loadJsPDF(){ if (!jspdfP) jspdfP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').then(() => window.jspdf.jsPDF).catch(e => { jspdfP = null; throw e }); return jspdfP }
+let DL;
+async function getDL(){
+  if (DL === undefined) { try { DL = window.claude && window.claude.use ? (await window.claude.use('downloads')) || false : false } catch { DL = false } }
+  return DL;
+}
+const fname = s => (String(s).replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim() || 'Notebook').slice(0, 80);
+function plainDownload(file){ const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000) }
+function shareFile(name, data){
+  const type = /\.pdf$/i.test(name) ? 'application/pdf' : /\.png$/i.test(name) ? 'image/png' : 'application/json';
+  const file = new File([data], name, {type});
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({files: [file]})) } catch {}
+  return modal(`<h2>Ready to save</h2><p>${esc(name)}</p><p>${can ? 'Choose Save to Files to keep it in iCloud Drive or on this iPad, or send it to another app.' : 'It will go to your Downloads.'}</p><div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>${can ? 'Save or share…' : 'Download'}</button></div>`,
+    (s, done) => {
+      s.querySelector('[data-x]').onclick = () => done(false);
+      s.querySelector('[data-ok]').onclick = async () => {
+        if (!can) { plainDownload(file); return done(true) }
+        try { await navigator.share({files: [file]}); done(true) } catch (e) { if (e && e.name !== 'AbortError') plainDownload(file); done(false) }
+      };
+    });
+}
+async function saveFile(name, data){
+  if (STANDALONE || !(window.claude && window.claude.use)) return shareFile(name, data);
+  const dl = await getDL();
+  if (!dl) { toast('Saving files isn’t available in this view. Open Quire in Safari and try again.', 4500); return false }
+  try { await dl.save({filename: name, data}); return true }
+  catch (e) {
+    const c = e && e.code;
+    if (c === 'declined') return false;
+    toast(c === 'rate_limited' ? 'Another save is still waiting. Try again in a moment.' : c === 'host_unavailable' ? 'This app can’t save files. Open Quire in a browser to export.' : 'Couldn’t save the file.', 4000);
+    return false;
+  }
+}
+async function pagesFor(nbId){
+  if (NB && NB.id === nbId) { await flush(); return pages }
+  const nb = await LS.get('nb', nbId); if (nb && nb._pull && Sync.db) { try { await Sync.pullPages(nbId) } catch {} }
+  const recs = await LS.pagesOf(nbId), by = new Map(recs.map(r => [r.id, r]));
+  return ((nb && nb.order) || []).map(x => by.get(x)).filter(Boolean).map(desPage);
+}
+async function renderToCanvas(p, sc){
+  await Promise.all([p.bg, ...p.i].filter(Boolean).map(imgReady));
+  const cv = document.createElement('canvas'); cv.width = Math.round(p.w * sc); cv.height = Math.round(p.h * sc);
+  const c = cv.getContext('2d'); c.setTransform(sc, 0, 0, sc, 0, 0);
+  const keep = V.hide; V.hide = null; renderPage(c, p, null, sc); V.hide = keep;
+  return cv;
+}
+async function exportPdf(nbId){
+  const nb = NB && NB.id === nbId ? NB : await LS.get('nb', nbId); if (!nb) return;
+  const pr = progressBox('Making a PDF');
+  try {
+    const [jsPDF, ps] = await Promise.all([loadJsPDF(), pagesFor(nbId)]);
+    let doc = null;
+    for (let k = 0; k < ps.length; k++) {
+      const p = ps[k]; pr.set(k / ps.length, `Page ${k + 1} of ${ps.length}`);
+      const cv = await renderToCanvas(p, p.bg ? 2.2 : 2), url = cv.toDataURL('image/jpeg', 0.9); cv.width = 0;
+      const W = p.w * 0.72, H = p.h * 0.72, o = W > H ? 'l' : 'p';
+      if (!doc) doc = new jsPDF({unit: 'pt', format: [W, H], orientation: o, compress: true}); else doc.addPage([W, H], o);
+      doc.addImage(url, 'JPEG', 0, 0, W, H, undefined, 'FAST');
+      await sleep(0);
+    }
+    pr.set(1, 'Done'); const blob = doc.output('blob'); pr.close();
+    await saveFile(fname(nb.title) + '.pdf', blob);
+  } catch (e) { pr.close(); toast('Couldn’t make the PDF. Check your connection and try again.', 4000) }
+}
+async function exportPng(p){
+  const cv = await renderToCanvas(p, 2);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')); cv.width = 0;
+  if (blob) saveFile(fname(NB ? NB.title : 'Page') + ' page ' + (pages.indexOf(p) + 1) + '.png', blob);
+}
+$('#fImg').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f && NB) insertImage(f) });
+async function insertImage(file){
+  const p = curPage(); if (!p) return;
+  const url = URL.createObjectURL(file), im = new Image();
+  await new Promise(res => { im.onload = res; im.onerror = res; im.src = url });
+  if (!im.naturalWidth) { URL.revokeObjectURL(url); toast('Couldn’t read that image'); return }
+  const nw = im.naturalWidth, nh = im.naturalHeight, mx = 2400; let blob = file;
+  if (Math.max(nw, nh) > mx || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) {
+    const k = Math.min(1, mx / Math.max(nw, nh)), cv = document.createElement('canvas'); cv.width = Math.round(nw * k); cv.height = Math.round(nh * k);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    blob = await new Promise(r => cv.toBlob(r, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.9)); cv.width = 0;
+  }
+  URL.revokeObjectURL(url);
+  const id = await storeImage(blob), ar = nh / nw;
+  let w = Math.min(p.w * 0.6, nw), h = w * ar; if (h > p.h * 0.6) { h = p.h * 0.6; w = h / ar }
+  const [cx, cy] = toW(V.W / 2, V.H / 2);
+  const it = {id: uid('m'), img: id, x: clamp(cx - p.left - w / 2, 0, p.w - w), y: clamp(cy - p.top - h / 2, 0, p.h - h), w, h};
+  setTool('lasso'); addItems(p, [it]);
+}
+$('#fPdf').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPdf(f, pdfTarget === 'cur' && NB) });
+async function importPdf(file, intoCur){
+  const pr = progressBox('Importing ' + file.name);
+  try {
+    const lib = await loadPdfjs();
+    const pdf = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+    const n = pdf.numPages, nbId = intoCur ? NB.id : await createNb({title: file.name.replace(/\.pdf$/i, ''), cover: COVERS[Math.floor(Math.random() * COVERS.length)], tpl: 'blank', pc: 'white', size: 'letter', empty: true});
+    const recs = [];
+    for (let i = 1; i <= n; i++) {
+      pr.set((i - 1) / n, `Page ${i} of ${n}`);
+      const pg = await pdf.getPage(i), vp0 = pg.getViewport({scale: 1});
+      const W = vp0.width > vp0.height ? 1100 : 850, H = Math.round(W * vp0.height / vp0.width);
+      const sc = Math.min(2.4 * W / vp0.width, 5200 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale: sc});
+      const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({canvasContext: c, viewport: vp}).promise;
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88)); cv.width = 0; pg.cleanup();
+      const img = await storeImage(blob);
+      recs.push({id: uid('p'), nb: nbId, w: W, h: H, tpl: 'blank', pc: 'white', bg: {img}, bm: 0, rev: Date.now(), st: [], im: [], tx: []});
+    }
+    pr.set(1, 'Finishing…');
+    if (intoCur) { pr.close(); const add = recs.map(desPage), first = add[0]; changePages(pages.concat(add)); if (first) goPage(first); toast(n + ' pages added') }
+    else {
+      for (const r of recs) await Repo.savePg(r);
+      const nb = await LS.get('nb', nbId); nb.order = recs.map(r => r.id); nb.count = recs.length; nb.pdf = 1; await Repo.saveNb(nb);
+      pr.close(); openNb(nbId);
+    }
+  } catch (e) { pr.close(); toast('Couldn’t open that PDF. It may be protected, or the PDF tools didn’t load.', 5000) }
+}
+function abToB64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s) }
+function b64ToAb(b){ const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer }
+async function backupAll(){
+  if (NB) await flush();
+  const pr = progressBox('Backing up');
+  try {
+    const nbs = (await LS.all('nb')).filter(n => !n.deleted), out = {app: 'quire', v: 1, at: Date.now(), notebooks: [], images: {}}, ids = new Map();
+    for (const nb of nbs) {
+      const ps = await LS.pagesOf(nb.id);
+      for (const p of ps) { if (p.bg) ids.set(p.bg.img, p.bg.asset); for (const m of p.im || []) ids.set(m.img, m.asset) }
+      const meta = {}; for (const k in nb) if (k[0] !== '_') meta[k] = nb[k];
+      out.notebooks.push({meta, pages: ps});
+    }
+    let k = 0;
+    for (const [id, asset] of ids) {
+      pr.set(k++ / Math.max(1, ids.size), 'Packing images…');
+      let r = await LS.get('img', id);
+      if (!r && asset) { try { const res = await fetch('/_blob/' + asset); if (res.ok) { const bl = await res.blob(); r = {type: bl.type || 'image/jpeg', buf: await bl.arrayBuffer()} } } catch {} }
+      if (r) out.images[id] = {type: r.type, b64: abToB64(r.buf)};
+    }
+    pr.close();
+    const d = new Date(), ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    await saveFile('Quire backup ' + ds + '.json', new Blob([JSON.stringify(out)], {type: 'application/json'}));
+  } catch (e) { pr.close(); toast('Backup failed') }
+}
+$('#fBak').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const pr = progressBox('Restoring backup');
+  try {
+    const data = JSON.parse(await f.text()); if (data.app !== 'quire') throw 0;
+    const imap = {}, ents = Object.entries(data.images || {}); let k = 0;
+    for (const [id, r] of ents) { pr.set(k++ / Math.max(1, ents.length) * 0.5, 'Images…'); const nid = uid('i'); await LS.put('img', {id: nid, buf: b64ToAb(r.b64), type: r.type}); imap[id] = nid }
+    const fix = ref => imap[ref.img] ? {img: imap[ref.img]} : (ref.asset ? {img: ref.img, asset: ref.asset} : {img: ref.img});
+    for (const {meta, pages: ps} of data.notebooks || []) {
+      const nid = uid('n'), pm = {};
+      for (const p of ps) {
+        const np = {...p, id: uid('p'), nb: nid, rev: Date.now()};
+        if (np.bg) np.bg = fix(np.bg);
+        np.im = (np.im || []).map(m => { const f2 = fix(m), o = {id: m.id, img: f2.img, x: m.x, y: m.y, w: m.w, h: m.h}; if (f2.asset) o.asset = f2.asset; return o });
+        pm[p.id] = np.id; await Repo.savePg(np);
+      }
+      await Repo.saveNb({...meta, id: nid, order: (meta.order || []).map(x => pm[x]).filter(Boolean), updated: Date.now(), deleted: 0});
+    }
+    pr.close(); toast('Backup restored'); if (!NB) renderLib();
+  } catch (err) { pr.close(); toast('That file isn’t a Quire backup') }
+});
+
+/* ============ keyboard, resize, boot ============ */
+document.addEventListener('keydown', e => {
+  if (!NB || e.target.closest('input,textarea') || !$('#modal').hidden) return;
+  const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey;
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo() }
+  else if (mod && k === 'y') { e.preventDefault(); redo() }
+  else if (mod && k === 'c') copySel(false);
+  else if (mod && k === 'x') copySel(true);
+  else if (mod && k === 'd') { e.preventDefault(); dupSel() }
+  else if (mod && k === 'v') { const p = curPage(); if (p && clip) { const [x, y] = toW(V.W / 2, V.H / 2); pasteAt(p, x - p.left, y - p.top) } }
+  else if ((k === 'delete' || k === 'backspace') && sel) { e.preventDefault(); delSel() }
+  else if (k === 'escape') { clearSel(); hideTray() }
+  else if (!mod && !e.altKey) { const t = {p: 'pen', h: 'hl', e: 'er', l: 'lasso', s: 'shape', t: 'text'}[k]; if (t) setTool(t) }
+});
+new ResizeObserver(() => { if (NB) resize() }).observe(stage);
+const reTheme = () => { if (NB) { V.desk = getComputedStyle($('#nbv')).backgroundColor; req(true, false) } };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', reTheme);
+new MutationObserver(reTheme).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+async function boot(){
+  await LS.open(); await Sync.init();
+  await renderLib();
+  if (!LS.durable) $('#lnote').textContent = 'This browser isn’t letting Quire keep notebooks on the device right now. Anything you write will be kept in your account copy if it’s connected.';
+  renderDock(); updUR();
+  if (STANDALONE) {
+    const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (!installed && !lsGet('quire.instx')) $('#inst').hidden = false;
+    $('#instX').onclick = () => { $('#inst').hidden = true; lsSet('quire.instx', 1) };
+    $('#syncL').hidden = true;
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist() } catch {}
+  }
+  if (document.fonts) document.fonts.ready.then(() => { for (const p of pages) for (const t of p.t) t._h = null; if (NB) onImagesLoaded() });
+  Sync.connect();
+  getDL();
+}
+boot();
+}
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

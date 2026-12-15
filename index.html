@@ -64,6 +64,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L14.5 9.5" stroke-width="2.2"/><path d="M17 3.5v4M15 5.5h4M20.5 10.5v2.5M19.25 11.75h2.5M10.5 3.5v2M9.5 4.5h2"/></symbol>
 <symbol id="i-center" viewBox="0 0 24 24"><path d="M12 3v18"/><rect x="6" y="7.5" width="12" height="9" rx="1.5"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
@@ -227,15 +229,20 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <div class="list" id="thumbs"></div>
       <div class="side-foot"><button class="btn" id="bAddEnd"><svg class="i"><use href="#i-plus"/></svg>Add page at end</button></div>
     </aside>
-    <aside id="ai" hidden aria-label="Assistant">
-      <header><b>Assistant</b><span id="aiModel"></span><button class="ib" id="aiClear" title="New chat" aria-label="New chat"><svg class="i"><use href="#i-trash"/></svg></button><button class="ib" id="aiSet" title="Assistant settings" aria-label="Assistant settings"><svg class="i"><use href="#i-set"/></svg></button><button class="ib" id="aiX" title="Close" aria-label="Close assistant"><svg class="i"><use href="#i-x"/></svg></button></header>
+    <section id="ai" hidden aria-label="Assistant">
+      <header id="aiHead">
+        <i class="pill" aria-hidden="true"></i>
+        <div class="ttl"><b>Assistant</b><span id="aiSub"></span></div>
+        <button class="ib" id="aiEye" title="What it looks at" aria-label="What the assistant looks at"><svg class="i"><use href="#i-eye"/></svg></button>
+        <button class="ib" id="aiWand" title="Quick actions" aria-label="Quick actions"><svg class="i"><use href="#i-wand"/></svg></button>
+        <button class="ib" id="aiStop" title="Stop answering" aria-label="Stop answering" hidden><svg class="i"><use href="#i-x"/></svg></button>
+        <button class="ib" id="aiMore" title="More" aria-label="More assistant options"><svg class="i"><use href="#i-more"/></svg></button>
+        <button class="ib" id="aiX" title="Close" aria-label="Close assistant"><svg class="i"><use href="#i-x"/></svg></button>
+      </header>
       <div id="aiLog" aria-live="polite"></div>
-      <div class="aiFoot" id="aiFoot">
-        <div class="aictx"><span>Looks at</span><div class="seg" id="aiCtx"><button data-v="screen" aria-pressed="true">Screen</button><button data-v="page" aria-pressed="false">Page</button><button data-v="sel" aria-pressed="false">Selection</button><button data-v="none" aria-pressed="false">Nothing</button></div></div>
-        <div class="quick" id="aiQuick"><button data-q="solve">Solve this</button><button data-q="check">Check my work</button><button data-q="explain">Explain</button><button data-q="sum">Summarize</button><button data-q="text">Turn into text</button></div>
-        <div class="airow"><textarea id="aiIn" rows="1" placeholder="Ask about what’s on your page…" aria-label="Message to the assistant"></textarea><button class="btn pri" id="aiSend">Send</button></div>
-      </div>
-    </aside>
+      <div class="aiFoot" id="aiFoot" hidden><div class="airow"><textarea id="aiIn" rows="1" placeholder="Ask about what’s on your page…" aria-label="Message to the assistant"></textarea><button class="btn pri" id="aiSend">Send</button></div></div>
+      <span class="grip" data-g="sw" aria-hidden="true"></span><span class="grip" data-g="se" aria-hidden="true"></span>
+    </section>
     <div id="tray" hidden></div>
     <nav id="dock" aria-label="Tools">
       <div class="tools">
@@ -294,29 +301,40 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #scrim{position:fixed;inset:0;z-index:55}
 </style>
 <style>
-#ai{position:absolute;right:0;top:0;bottom:0;width:min(400px,92vw);background:var(--surf);z-index:9;box-shadow:var(--sh);display:flex;flex-direction:column}
-#ai header{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line)}
-#ai header b{font-size:17px}#ai header span{flex:1;font-size:12px;font-weight:600;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
-#aiLog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.msg{max-width:94%;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
-.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
-.msg.m{align-self:flex-start;background:var(--surf2);border-bottom-left-radius:6px}
-.msg.err{background:color-mix(in srgb,var(--danger) 15%,var(--surf))}
-.msg img{display:block;max-width:100%;max-height:130px;border-radius:8px;margin-bottom:8px;background:#fff}
+#ai{--gl:255 255 255;--ga:.6;position:absolute;left:0;top:0;width:380px;height:540px;z-index:9;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+  background:linear-gradient(150deg,rgb(255 255 255/.22),rgb(255 255 255/0) 45%),rgb(var(--gl)/var(--ga));-webkit-backdrop-filter:blur(22px) saturate(175%);backdrop-filter:blur(22px) saturate(175%);
+  border:1px solid rgb(255 255 255/.5);box-shadow:inset 0 1px 0 rgb(255 255 255/.6),inset 0 -1px 0 rgb(255 255 255/.12),0 18px 50px rgb(0 0 0/.22),0 2px 6px rgb(0 0 0/.08)}
+@media (prefers-color-scheme:dark){#ai{--gl:28 30 35;border-color:rgb(255 255 255/.14)}}
+:root[data-theme=dark] #ai{--gl:28 30 35;border-color:rgb(255 255 255/.14)}:root[data-theme=light] #ai{--gl:255 255 255;border-color:rgb(255 255 255/.5)}
+#aiHead{display:flex;align-items:center;gap:0;padding:12px 6px 6px 16px;cursor:grab;touch-action:none;position:relative;flex:none}
+#ai.dragging #aiHead{cursor:grabbing}
+#aiHead .pill{position:absolute;left:50%;top:5px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgb(128 128 128/.45)}
+#aiHead .ttl{flex:1;display:grid;line-height:1.2;min-width:0}#aiHead b{font-size:16px}
+#aiHead span{font-size:12px;font-weight:600;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#aiHead .ib{width:40px;height:40px;border-radius:12px}#aiHead .ib:hover{background:rgb(128 128 128/.14)}
+#aiLog{flex:1;overflow:auto;padding:8px 14px 16px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.msg{max-width:94%;border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:rgb(37 71 245/.9);color:#fff;border-bottom-right-radius:6px}
+.msg.m{align-self:flex-start;background:rgb(var(--gl)/.62);border:1px solid rgb(255 255 255/.35);border-bottom-left-radius:6px}
+.msg.err{background:color-mix(in srgb,var(--danger) 18%,transparent)}
+.msg img{display:block;max-width:100%;max-height:120px;border-radius:10px;margin-bottom:8px;background:#fff}
 .msg .tag{font-size:12px;opacity:.85;margin-bottom:6px;font-weight:700}
 .msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:4px 0 8px;padding-left:22px}.msg li{margin:2px 0}.msg h4{margin:8px 0 4px;font-size:15px}
-.msg pre{white-space:pre-wrap;background:var(--surf);padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.msg code{font-size:13.5px}
-.mact{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.mact button{height:36px;padding:0 12px;border-radius:10px;background:var(--surf);font-size:13px;font-weight:700}
-.aiFoot{border-top:1px solid var(--line);padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
-.aictx{display:flex;align-items:center;gap:8px}.aictx span{font-size:13px;font-weight:700;color:var(--mute);flex:none}.aictx .seg{flex:1}.aictx .seg button{height:32px;font-size:13px}
-.quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}.quick button{flex:none;height:36px;padding:0 13px;border-radius:18px;background:var(--surf2);font-weight:700;font-size:13px}.quick button:disabled{opacity:.4}
+.msg pre{white-space:pre-wrap;background:rgb(var(--gl)/.7);padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.msg code{font-size:13.5px}
+.mact{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.mact button{height:36px;padding:0 12px;border-radius:10px;background:rgb(var(--gl)/.8);font-size:13px;font-weight:700}
+.aiFoot{padding:8px 10px 12px;flex:none;border-top:1px solid rgb(128 128 128/.16)}
 .airow{display:flex;gap:8px;align-items:flex-end}
-#aiIn{flex:1;min-height:46px;max-height:140px;resize:none;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:11px 12px;outline:none;line-height:1.35}
+#aiIn{flex:1;min-height:46px;max-height:140px;resize:none;border-radius:14px;border:1.5px solid rgb(128 128 128/.25);background:rgb(var(--gl)/.75);padding:11px 12px;outline:none;line-height:1.35}
 #aiIn:focus{border-color:var(--acc)}
-.setup{display:grid;gap:12px}.setup h3{margin:0;font:400 30px/1.05 'Instrument Serif',Georgia,serif}.setup p{margin:0;color:var(--mute);font-size:15px}
-.setup .txt{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:0 14px;outline:none}.setup .txt:focus{border-color:var(--acc)}
+.setup{display:grid;gap:12px;padding-top:4px}.setup h3{margin:0;font:400 30px/1.05 'Instrument Serif',Georgia,serif}.setup p{margin:0;color:var(--mute);font-size:15px}
+.setup .txt{width:100%;height:48px;border-radius:12px;border:1.5px solid rgb(128 128 128/.3);background:rgb(var(--gl)/.75);padding:0 14px;outline:none}.setup .txt:focus{border-color:var(--acc)}
 .dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:5px;animation:pulse .7s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
-#nbv.aiopen #dock,#nbv.aiopen #tray{left:calc(50% - min(200px,46vw))}
+.grip{position:absolute;bottom:0;width:34px;height:34px;touch-action:none;z-index:2}
+.grip[data-g=se]{right:0;cursor:nwse-resize}.grip[data-g=sw]{left:0;cursor:nesw-resize}
+.grip::after{content:"";position:absolute;bottom:9px;width:11px;height:11px;border-bottom:3px solid rgb(128 128 128/.55)}
+.grip[data-g=se]::after{right:9px;border-right:3px solid rgb(128 128 128/.55);border-bottom-right-radius:6px}
+.grip[data-g=sw]::after{left:9px;border-left:3px solid rgb(128 128 128/.55);border-bottom-left-radius:6px}
+#ai:not(.idle) .grip{bottom:0}
 </style>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="scrim" hidden></div>
@@ -1377,7 +1395,7 @@ function finishLasso(a){
     if (tot && ins / tot >= 0.5) items.push(s);
   }
   for (const o of [...p.i, ...p.t]) { const b = itemBB(o); if (pip((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, L)) items.push(o) }
-  if (items.length) setSel(p, items);
+  if (items.length) { setSel(p, items); if (AI_ON) aiOnSelect() }
 }
 function setSel(p, items){ sel = {page: p, items: new Set(items)}; sel.bb = unionBB(items); showSelMenu(); req(false, true) }
 function clearSel(){ if (!sel) return; sel = null; $('#selmenu').hidden = true; req(false, true) }
@@ -2174,7 +2192,9 @@ async function boot(){
 
 /* ============ Gemini assistant (your own API key; works in the standalone app) ============ */
 const AI_ON = STANDALONE;
-const AI = {cfg: Object.assign({key: '', model: '', models: []}, lsGet('quire.gemini') || {}), hist: [], busy: false, ctl: null, ctx: 'screen', target: null};
+const AI = {cfg: Object.assign({key: '', model: '', models: [], glass: 40}, lsGet('quire.gemini') || {}), hist: [], busy: false, ctl: null, ctx: 'screen', target: null, active: false};
+const AIW = Object.assign({x: null, y: null, w: 380, h: 540}, lsGet('quire.aiwin') || {});
+const CTX_NAME = {screen: 'Screen', page: 'Whole page', sel: 'Selection', none: 'Nothing'};
 const aiSave = () => lsSet('quire.gemini', AI.cfg);
 const GEM = 'https://generativelanguage.googleapis.com/v1beta/';
 const AI_SYS = `You are the assistant built into Quire, a handwriting notebook app on the user's iPad.
@@ -2195,17 +2215,55 @@ const aiLog = $('#aiLog'), aiIn = $('#aiIn');
 
 function openAI(ctx){
   if (!AI_ON) return;
-  hideTray(); $('#ai').hidden = false; $('#nbv').classList.add('aiopen');
+  hideTray(); $('#ai').hidden = false; applyGlass(); placeAI();
   setCtx(ctx || (sel ? 'sel' : AI.ctx === 'sel' ? 'screen' : AI.ctx));
   renderAIHead();
   if (!AI.cfg.key) showSetup(); else if (!aiLog.children.length) aiWelcome();
+  aiActivate(true);
 }
-function closeAI(){ $('#ai').hidden = true; $('#nbv').classList.remove('aiopen'); if (AI.ctl) AI.ctl.abort() }
-function setCtx(v){ AI.ctx = v; document.querySelectorAll('#aiCtx button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)) }
-function renderAIHead(){ $('#aiModel').textContent = AI.cfg.key ? AI.cfg.model : ''; $('#aiFoot').hidden = !AI.cfg.key; $('#aiSet').hidden = !AI.cfg.key; $('#aiClear').hidden = !AI.cfg.key }
+function closeAI(){ $('#ai').hidden = true; aiActivate(false); if (AI.ctl) AI.ctl.abort() }
+function setCtx(v){ AI.ctx = v; renderAIHead() }
+function renderAIHead(){
+  $('#aiSub').textContent = AI.cfg.key ? 'Looks at: ' + CTX_NAME[AI.ctx] + ' · ' + AI.cfg.model : 'Not connected yet';
+  $('#aiEye').hidden = $('#aiWand').hidden = !AI.cfg.key;
+}
+function aiActivate(on){
+  AI.active = on && !$('#ai').hidden;
+  $('#aiFoot').hidden = !(AI.active && AI.cfg.key);
+  $('#ai').classList.toggle('idle', !AI.active);
+  if (!AI.active && document.activeElement === aiIn) aiIn.blur();
+}
+function aiOnSelect(){ if (!$('#ai').hidden && AI.ctx === 'sel') { aiActivate(true); toast('Got it. Ask a question or pick a quick action', 1800) } }
+function applyGlass(){ const g = clamp(+AI.cfg.glass || 0, 0, 85); $('#ai').style.setProperty('--ga', (1 - g / 100).toFixed(2)) }
+function placeAI(){
+  const el = $('#ai'), W = stage.clientWidth, H = stage.clientHeight;
+  AIW.w = clamp(AIW.w, 260, Math.max(260, W - 16)); AIW.h = clamp(AIW.h, 200, Math.max(200, H - 16));
+  if (AIW.x == null) { AIW.x = W - AIW.w - 16; AIW.y = 16 }
+  AIW.x = clamp(AIW.x, 8, Math.max(8, W - AIW.w - 8)); AIW.y = clamp(AIW.y, 8, Math.max(8, H - AIW.h - 8));
+  el.style.left = AIW.x + 'px'; el.style.top = AIW.y + 'px'; el.style.width = AIW.w + 'px'; el.style.height = AIW.h + 'px';
+}
+function winDrag(e, mode){
+  e.preventDefault(); e.stopPropagation();
+  const el = $('#ai'), sx = e.clientX, sy = e.clientY, s = {...AIW}; let moved = false;
+  try { el.setPointerCapture(e.pointerId) } catch {}
+  el.classList.add('dragging');
+  const mv = ev => {
+    const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+    if (mode === 'move') { AIW.x = s.x + dx; AIW.y = s.y + dy }
+    else if (mode === 'se') { AIW.w = s.w + dx; AIW.h = s.h + dy }
+    else { let w = Math.max(260, s.w - dx), x = s.x + s.w - w; if (x < 8) { w -= 8 - x; x = 8 } AIW.w = w; AIW.x = x; AIW.h = s.h + dy }
+    placeAI();
+  };
+  const up = () => {
+    el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    el.classList.remove('dragging'); lsSet('quire.aiwin', AIW);
+    if (!moved) aiActivate(true);
+  };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
 function aiWelcome(){ addBubble('m', null, 'Ask me anything about your notes. I can look at your **screen**, the whole **page**, or just what you circle with the **lasso**. Write a problem and tap **Solve this**, or ask me to check your work.') }
 function showSetup(msg){
-  $('#aiFoot').hidden = true; $('#aiSet').hidden = true; $('#aiClear').hidden = true;
+  $('#aiFoot').hidden = true; renderAIHead();
   aiLog.innerHTML = `<div class="setup"><h3>Connect Gemini</h3>
     <p>Paste your Gemini API key to turn on the assistant. The key is saved only on this iPad, and your notes are sent to Google only when you ask something.</p>
     <input class="txt" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gemini API key" aria-label="Gemini API key">
@@ -2216,7 +2274,7 @@ function showSetup(msg){
   const go = async () => {
     const k = $('#aiKey').value.trim(); if (!k) return;
     $('#aiKeySave').disabled = true; $('#aiKeyMsg').textContent = 'Checking your key…';
-    try { await aiConnect(k); aiLog.innerHTML = ''; renderAIHead(); aiWelcome() }
+    try { await aiConnect(k); aiLog.innerHTML = ''; renderAIHead(); aiWelcome(); aiActivate(true) }
     catch (e) { $('#aiKeyMsg').textContent = 'That didn’t work: ' + (e.message || 'network error'); $('#aiKeySave').disabled = false }
   };
   $('#aiKeySave').onclick = go;
@@ -2230,7 +2288,7 @@ async function aiConnect(key){
     .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/(embed|tts|image|banana|live|audio|veo|imagen|aqa|robot|computer|learnlm)/i.test(m.name))
     .map(m => m.name.replace(/^models\//, ''));
   if (!ids.length) throw new Error('this key has no Gemini chat models available');
-  AI.cfg = {key, models: ids, model: pickModel(ids, AI.cfg.model)}; aiSave();
+  AI.cfg = {key, models: ids, model: pickModel(ids, AI.cfg.model), glass: AI.cfg.glass == null ? 40 : AI.cfg.glass}; aiSave();
 }
 function pickModel(ids, cur){
   if (cur && ids.includes(cur)) return cur;
@@ -2242,22 +2300,24 @@ async function aiSettings(){
   const r = await modal(`<h2>Assistant</h2>
     <div><h3>Gemini model</h3><select class="txt" id="aiMod" aria-label="Gemini model">${AI.cfg.models.map(m => `<option${m === AI.cfg.model ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
     <p style="margin-top:8px">Flash models answer fastest. Larger models think longer and can do better on hard problems.</p></div>
+    <div><h3>See-through</h3>${rngHTML('aiGlass', 'Glass', 0, 85, 1, AI.cfg.glass == null ? 40 : AI.cfg.glass)}<p>Higher lets more of your page show through the assistant window.</p></div>
     <div class="acts" style="justify-content:flex-start"><button class="btn" id="aiForget">Remove my API key</button></div>
     <div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Save</button></div>`,
     (s, done) => {
       s.querySelector('[data-x]').onclick = () => done(null);
       s.querySelector('[data-ok]').onclick = () => done({model: s.querySelector('#aiMod').value});
       s.querySelector('#aiForget').onclick = () => done({forget: true});
+      s.querySelector('#aiGlass').addEventListener('input', e => { AI.cfg.glass = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; applyGlass(); aiSave() });
     });
   if (!r) return;
-  if (r.forget) { AI.cfg = {key: '', model: '', models: []}; aiSave(); AI.hist = []; showSetup('Your key was removed from this iPad.'); return }
+  if (r.forget) { AI.cfg = {key: '', model: '', models: [], glass: AI.cfg.glass}; aiSave(); AI.hist = []; showSetup('Your key was removed from this iPad.'); return }
   AI.cfg.model = r.model; aiSave(); renderAIHead();
 }
 
 /* what the assistant sees */
 function aiScreenCanvas(){
   drawBase();
-  const d = V.dpr, left = $('#side').hidden ? 0 : $('#side').offsetWidth, right = $('#ai').hidden ? 0 : $('#ai').offsetWidth;
+  const d = V.dpr, left = $('#side').hidden ? 0 : $('#side').offsetWidth, right = 0;
   const sx = left * d, sw = Math.max(1, base.width - (left + right) * d), sh = base.height, k = Math.min(1, 1600 / Math.max(sw, sh));
   const cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
   cv.getContext('2d').drawImage(base, sx, 0, sw, sh, 0, 0, cv.width, cv.height);
@@ -2324,10 +2384,7 @@ function insertAnswer(t, target){
   const item = {id: uid('t'), x, y, w: Math.min(560, p.w - x - 30), t, fs: T.text.fs, c: T.text.color};
   setTool('lasso'); addItems(p, [item]); toast('Added to the page — drag it wherever you like', 2200);
 }
-function setBusy(b){
-  AI.busy = b; $('#aiSend').textContent = b ? 'Stop' : 'Send';
-  $('#aiQuick').querySelectorAll('button').forEach(x => x.disabled = b);
-}
+function setBusy(b){ AI.busy = b; $('#aiSend').textContent = b ? 'Stop' : 'Send'; $('#aiStop').hidden = !b }
 async function aiStream(body, onText){
   const ctl = new AbortController(); AI.ctl = ctl;
   const res = await fetch(GEM + 'models/' + encodeURIComponent(AI.cfg.model) + ':streamGenerateContent?alt=sse', {
@@ -2398,14 +2455,46 @@ async function aiSend(text){
     else { AI.hist.pop(); bub.classList.add('err'); body.textContent = 'Couldn’t get an answer from Gemini: ' + ((e && e.message) || 'network error') }
   } finally { setBusy(false); AI.ctl = null }
 }
+function eyeMenu(){
+  openMenu($('#aiEye'), [['screen', 'Screen', 'eye'], ['page', 'Whole page', 'paper'], ['sel', 'Selection (lasso)', 'lasso'], ['none', 'Nothing', 'x']].map(([v, l, i]) => ({
+    l: (AI.ctx === v ? '✓  ' : '') + l, i,
+    f: () => { setCtx(v); if (v === 'sel' && !sel) { setTool('lasso'); aiActivate(false); toast('Lasso is on. Circle what you want the assistant to look at', 2600) } }
+  })));
+}
+function wandMenu(){
+  const items = [['solve', 'Solve this', 'check'], ['check', 'Check my work', 'pen'], ['explain', 'Explain', 'spark'], ['sum', 'Summarize', 'paper'], ['text', 'Turn into text', 'text']]
+    .map(([k, l, i]) => ({l, i, f: () => aiSend(QUICK[k])}));
+  if (AI.busy) items.unshift({l: 'Stop answering', i: 'x', f: () => AI.ctl && AI.ctl.abort()}, '-');
+  openMenu($('#aiWand'), items);
+}
+function moreMenu(){
+  openMenu($('#aiMore'), [
+    {l: 'New chat', i: 'plus', f: () => { if (AI.ctl) AI.ctl.abort(); AI.hist = []; aiLog.innerHTML = ''; if (AI.cfg.key) aiWelcome(); else showSetup() }},
+    ...(AI.cfg.key ? [{l: 'Model, see-through and key…', i: 'set', f: aiSettings}] : []),
+    {l: 'Reset size and position', i: 'fit', f: () => { AIW.x = null; AIW.w = 380; AIW.h = 540; placeAI(); lsSet('quire.aiwin', AIW) }}
+  ]);
+}
 if (AI_ON) {
   $('#bAI').hidden = false;
   $('#bAI').onclick = () => $('#ai').hidden ? openAI() : closeAI();
   $('#aiX').onclick = closeAI;
-  $('#aiSet').onclick = aiSettings;
-  $('#aiClear').onclick = () => { if (AI.ctl) AI.ctl.abort(); AI.hist = []; aiLog.innerHTML = ''; aiWelcome() };
-  $('#aiCtx').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.v === 'sel' && !sel) toast('Circle something with the lasso first', 1800); setCtx(b.dataset.v) } };
-  $('#aiQuick').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) aiSend(QUICK[b.dataset.q]) };
+  $('#aiEye').onclick = eyeMenu;
+  $('#aiWand').onclick = wandMenu;
+  $('#aiMore').onclick = moreMenu;
+  $('#aiStop').onclick = () => AI.ctl && AI.ctl.abort();
+  $('#aiHead').addEventListener('pointerdown', e => { if (!e.target.closest('button')) winDrag(e, 'move') });
+  document.querySelectorAll('#ai .grip').forEach(g => g.addEventListener('pointerdown', e => winDrag(e, g.dataset.g)));
+  // tapping the chat (not scrolling it) brings the typing box back; touching anywhere else tucks it away
+  let tap = null;
+  aiLog.addEventListener('pointerdown', e => { tap = {x: e.clientX, y: e.clientY} });
+  aiLog.addEventListener('pointerup', e => { if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8 && !e.target.closest('button,a,input')) aiActivate(true); tap = null });
+  aiLog.addEventListener('pointercancel', () => { tap = null });
+  document.addEventListener('pointerdown', e => {
+    if ($('#ai').hidden || !AI.active) return;
+    if (e.target.closest('#ai,#menu,#scrim,#modal,#toast')) return;
+    aiActivate(false);
+  }, true);
+  new ResizeObserver(() => { if (!$('#ai').hidden) placeAI() }).observe(stage);
   const grow = () => { aiIn.style.height = 'auto'; aiIn.style.height = Math.min(140, aiIn.scrollHeight + 2) + 'px' };
   aiIn.addEventListener('input', grow);
   aiIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#aiSend').click() } });

@@ -1,6 +1,8 @@
 # Quire
 
-Handwritten notebooks for iPad and Apple Pencil. Pressure-sensitive pens, highlighter, eraser, lasso, text, images, PDF markup, and hold-to-straighten lines and shapes on blank, dotted, graph, lined, Cornell or music paper.
+Handwritten notebooks for iPad and Apple Pencil. Pressure-sensitive pens, highlighter, eraser, lasso, text, images you can move and resize, PDF markup, and hold-to-straighten lines and shapes on blank, dotted, graph, lined, Cornell or music paper.
+
+The sparkle button opens a Gemini assistant that uses your own API key (saved only on the device). It can look at your screen, the current page or a lasso selection to solve problems, check work, explain, summarize or transcribe handwriting, and can drop its answer onto the page.
 
 ## Install on iPad
 

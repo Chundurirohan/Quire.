@@ -63,6 +63,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+<symbol id="i-center" viewBox="0 0 24 24"><path d="M12 3v18"/><rect x="6" y="7.5" width="12" height="9" rx="1.5"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 </svg>
 
@@ -209,6 +211,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <button class="ib" id="bUndo" title="Undo (two-finger tap)" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
     <button class="ib" id="bRedo" title="Redo (three-finger tap)" aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
     <span class="dot" id="syncN" title="On this iPad"></span>
+    <button class="ib" id="bAI" title="Assistant" aria-label="Assistant" hidden style="color:var(--acc)"><svg class="i"><use href="#i-spark"/></svg></button>
     <button class="ib" id="bPages" title="Pages" aria-label="Pages"><svg class="i"><use href="#i-pages"/></svg></button>
     <button class="ib" id="bAdd" title="Add page" aria-label="Add page"><svg class="i"><use href="#i-plus"/></svg></button>
     <button class="ib" id="bMore" title="More" aria-label="More"><svg class="i"><use href="#i-more"/></svg></button>
@@ -223,6 +226,15 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <header><span>Pages</span><button class="chip" id="bBmOnly" aria-pressed="false" style="height:34px;font-size:13px">Bookmarked</button><button class="ib" id="bSideX" aria-label="Close pages"><svg class="i"><use href="#i-x"/></svg></button></header>
       <div class="list" id="thumbs"></div>
       <div class="side-foot"><button class="btn" id="bAddEnd"><svg class="i"><use href="#i-plus"/></svg>Add page at end</button></div>
+    </aside>
+    <aside id="ai" hidden aria-label="Assistant">
+      <header><b>Assistant</b><span id="aiModel"></span><button class="ib" id="aiClear" title="New chat" aria-label="New chat"><svg class="i"><use href="#i-trash"/></svg></button><button class="ib" id="aiSet" title="Assistant settings" aria-label="Assistant settings"><svg class="i"><use href="#i-set"/></svg></button><button class="ib" id="aiX" title="Close" aria-label="Close assistant"><svg class="i"><use href="#i-x"/></svg></button></header>
+      <div id="aiLog" aria-live="polite"></div>
+      <div class="aiFoot" id="aiFoot">
+        <div class="aictx"><span>Looks at</span><div class="seg" id="aiCtx"><button data-v="screen" aria-pressed="true">Screen</button><button data-v="page" aria-pressed="false">Page</button><button data-v="sel" aria-pressed="false">Selection</button><button data-v="none" aria-pressed="false">Nothing</button></div></div>
+        <div class="quick" id="aiQuick"><button data-q="solve">Solve this</button><button data-q="check">Check my work</button><button data-q="explain">Explain</button><button data-q="sum">Summarize</button><button data-q="text">Turn into text</button></div>
+        <div class="airow"><textarea id="aiIn" rows="1" placeholder="Ask about what’s on your page…" aria-label="Message to the assistant"></textarea><button class="btn pri" id="aiSend">Send</button></div>
+      </div>
     </aside>
     <div id="tray" hidden></div>
     <nav id="dock" aria-label="Tools">
@@ -280,6 +292,31 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:70;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #scrim{position:fixed;inset:0;z-index:55}
+</style>
+<style>
+#ai{position:absolute;right:0;top:0;bottom:0;width:min(400px,92vw);background:var(--surf);z-index:9;box-shadow:var(--sh);display:flex;flex-direction:column}
+#ai header{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 16px;border-bottom:1px solid var(--line)}
+#ai header b{font-size:17px}#ai header span{flex:1;font-size:12px;font-weight:600;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+#aiLog{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.msg{max-width:94%;border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.msg.m{align-self:flex-start;background:var(--surf2);border-bottom-left-radius:6px}
+.msg.err{background:color-mix(in srgb,var(--danger) 15%,var(--surf))}
+.msg img{display:block;max-width:100%;max-height:130px;border-radius:8px;margin-bottom:8px;background:#fff}
+.msg .tag{font-size:12px;opacity:.85;margin-bottom:6px;font-weight:700}
+.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:4px 0 8px;padding-left:22px}.msg li{margin:2px 0}.msg h4{margin:8px 0 4px;font-size:15px}
+.msg pre{white-space:pre-wrap;background:var(--surf);padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.msg code{font-size:13.5px}
+.mact{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.mact button{height:36px;padding:0 12px;border-radius:10px;background:var(--surf);font-size:13px;font-weight:700}
+.aiFoot{border-top:1px solid var(--line);padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+.aictx{display:flex;align-items:center;gap:8px}.aictx span{font-size:13px;font-weight:700;color:var(--mute);flex:none}.aictx .seg{flex:1}.aictx .seg button{height:32px;font-size:13px}
+.quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.quick::-webkit-scrollbar{display:none}.quick button{flex:none;height:36px;padding:0 13px;border-radius:18px;background:var(--surf2);font-weight:700;font-size:13px}.quick button:disabled{opacity:.4}
+.airow{display:flex;gap:8px;align-items:flex-end}
+#aiIn{flex:1;min-height:46px;max-height:140px;resize:none;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:11px 12px;outline:none;line-height:1.35}
+#aiIn:focus{border-color:var(--acc)}
+.setup{display:grid;gap:12px}.setup h3{margin:0;font:400 30px/1.05 'Instrument Serif',Georgia,serif}.setup p{margin:0;color:var(--mute);font-size:15px}
+.setup .txt{width:100%;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surf2);padding:0 14px;outline:none}.setup .txt:focus{border-color:var(--acc)}
+.dots i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mute);margin-right:5px;animation:pulse .7s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+#nbv.aiopen #dock,#nbv.aiopen #tray{left:calc(50% - min(200px,46vw))}
 </style>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="scrim" hidden></div>
@@ -908,6 +945,13 @@ function drawOv(){
   if (sel) {
     const p = sel.page, [ox, oy] = pageScreen(p);
     let b = sel.bb;
+    if (a && a.type === 'iresize') {
+      const R = a.rect, im = imgFor(a.img);
+      c.save(); const [px, py, pw2, ph] = pageScreen(p); c.beginPath(); c.rect(px, py, pw2, ph); c.clip();
+      c.setTransform(d * z, 0, 0, d * z, d * ox, d * oy); if (im) c.drawImage(im, R.x, R.y, R.w, R.h); c.restore();
+      b = [R.x, R.y, R.x + R.w, R.y + R.h];
+    }
+    if (a && a.type === 'move' && a.guide) { c.save(); c.setLineDash([5, 5]); c.strokeStyle = '#e5484d'; c.lineWidth = 1.5; const gx = ox + p.w / 2 * z; c.beginPath(); c.moveTo(gx, oy); c.lineTo(gx, oy + p.h * z); c.stroke(); c.restore() }
     if (a && (a.type === 'move' || a.type === 'scale')) {
       c.save(); c.beginPath(); const [px, py, pw2, ph] = pageScreen(p); c.rect(px, py, pw2, ph); c.clip();
       c.setTransform(d * z, 0, 0, d * z, d * ox, d * oy);
@@ -917,9 +961,16 @@ function drawOv(){
       c.restore();
       b = selXfBB(a);
     }
-    const x0 = ox + b[0] * z - 6, y0 = oy + b[1] * z - 6, x1 = ox + b[2] * z + 6, y1 = oy + b[3] * z + 6;
-    c.save(); c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = '#2547f5'; c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.setLineDash([]);
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(x1, y1, 9, 0, 6.2832); c.fill(); c.lineWidth = 2.5; c.stroke(); c.restore();
+    if (singleImg()) {
+      const x0 = ox + b[0] * z, y0 = oy + b[1] * z, x1 = ox + b[2] * z, y1 = oy + b[3] * z, H = handlePts(x0, y0, x1, y1);
+      c.save(); c.lineWidth = 1.5; c.strokeStyle = '#2547f5'; c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = '#fff'; c.lineWidth = 2.2;
+      for (const k in H) { c.beginPath(); if (k.length === 2) c.arc(H[k][0], H[k][1], 8, 0, 6.2832); else c.rect(H[k][0] - 6, H[k][1] - 6, 12, 12); c.fill(); c.stroke() }
+      c.restore();
+    } else {
+      const x0 = ox + b[0] * z - 6, y0 = oy + b[1] * z - 6, x1 = ox + b[2] * z + 6, y1 = oy + b[3] * z + 6;
+      c.save(); c.setLineDash([6, 5]); c.lineWidth = 1.5; c.strokeStyle = '#2547f5'; c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.setLineDash([]);
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x1, y1, 9, 0, 6.2832); c.fill(); c.lineWidth = 2.5; c.stroke(); c.restore();
+    }
   }
   const cur = a && a.type === 'erase' ? a.cur : (!a && hover ? hover : null);
   if (cur) {
@@ -946,7 +997,7 @@ function drawOv(){
     }
   }
   if (TE) posTed();
-  if (sel && !(a && (a.type === 'move' || a.type === 'scale'))) posSelMenu();
+  if (sel && !(a && (a.type === 'move' || a.type === 'scale' || a.type === 'iresize'))) posSelMenu();
 }
 
 /* ---------- input ---------- */
@@ -993,6 +1044,7 @@ function onDown(e){
     if (act && act.ptype === 'touch') {
       if (performance.now() - act.t0 < 250 || act.n < 8) cancelAct(); else { ptrs.delete(e.pointerId); return }
     }
+    if (sel && !gest && !act && touchList().length === 1 && selHit(x, y)) { beginAct(P, e); return }
     if (pencilOnly() || touchList().length >= 2 || gest) { gestureStart(); return }
   } else if (e.pointerType === 'mouse' && e.button !== 0) { P.pan = true; gestureStart(); return }
   if (act) return;
@@ -1073,7 +1125,11 @@ function beginAct(P, e){
   const b = {pid: P.id, ptype: P.type, t0: performance.now(), n: 0, sx: P.x, sy: P.y};
   if (sel) {
     const h = selHit(P.x, P.y);
-    if (h) { act = {...b, type: h, wx0: wx, wy0: wy, bb0: sel.bb.slice(), dx: 0, dy: 0, k: 1}; V.hide = sel.items; invalidate(sel.page); $('#selmenu').hidden = true; req(true, true); return }
+    if (h) {
+      if (h.startsWith('r:')) { const im = singleImg(), r0 = {x: im.x, y: im.y, w: im.w, h: im.h}; act = {...b, type: 'iresize', hd: h.slice(2), img: im, r0, rect: {...r0}, wx0: wx, wy0: wy} }
+      else act = {...b, type: h, wx0: wx, wy0: wy, bb0: sel.bb.slice(), dx: 0, dy: 0, k: 1};
+      V.hide = sel.items; invalidate(sel.page); $('#selmenu').hidden = true; req(true, true); return;
+    }
     clearSel();
   }
   if (tool === 'laser') { act = {...b, type: 'laser'}; laserAdd(P.x, P.y); return }
@@ -1107,6 +1163,7 @@ function actMove(ev){
     const [wx, wy] = toW(x, y), L = a.path, lx = wx - a.page.left, ly = wy - a.page.top;
     if (Math.hypot(lx - L[L.length - 2], ly - L[L.length - 1]) > 2 / V.cam.z) L.push(lx, ly);
   } else if (a.type === 'move' || a.type === 'scale') selDragMove(x, y);
+  else if (a.type === 'iresize') imgResizeMove(x, y);
   else if (a.type === 'laser') laserAdd(x, y);
   else if (Math.hypot(x - a.sx, y - a.sy) > 12) a.moved = true;
 }
@@ -1123,16 +1180,19 @@ function endAct(){
   } else if (a.type === 'erase') finishErase(a);
   else if (a.type === 'lasso') finishLasso(a);
   else if (a.type === 'move' || a.type === 'scale') finishSelDrag(a);
+  else if (a.type === 'iresize') finishImgResize(a);
   else if (a.type === 'tap' && !a.moved) tapAt(a.sx, a.sy);
   else if (a.type === 'textTap' && !a.moved) textAt(a.page, a.lx, a.ly);
   req(false, true);
 }
-function cancelAct(){ if (!act) return; clearTimeout(act.holdT); if (act.type === 'erase') finishErase(act); if (act.type === 'move' || act.type === 'scale') { V.hide = null; invalidate(sel.page); showSelMenu() } act = null; ov.classList.remove('mul'); req(true, true) }
+function cancelAct(){ if (!act) return; clearTimeout(act.holdT); if (act.type === 'erase') finishErase(act); if (act.type === 'move' || act.type === 'scale' || act.type === 'iresize') { V.hide = null; invalidate(sel.page); showSelMenu() } act = null; ov.classList.remove('mul'); req(true, true) }
 function tapAt(sx, sy){
   const [wx, wy] = toW(sx, sy);
   if (wy >= V.addY && wy <= V.addY + ADD_H - 40 && Math.abs(wx) <= V.addW / 2) { addPageAt(pages.length); return }
+  const p = pageAt(wx, wy);
+  if (p && T.tool !== 'text') { const o = itemAtPt(p, wx - p.left, wy - p.top); if (o && (o.img || T.tool === 'lasso')) { setSel(p, [o]); return } }
   if (sel) { clearSel(); return }
-  const p = pageAt(wx, wy); if (!p) return;
+  if (!p) return;
   if (T.tool === 'text') textAt(p, wx - p.left, wy - p.top);
   else if (T.tool === 'lasso' && clip) openMenu({x: sx + V.rect.left, y: sy + V.rect.top}, [{l: 'Paste here', i: 'paste', f: () => pasteAt(p, wx - p.left, wy - p.top)}]);
 }
@@ -1307,7 +1367,7 @@ function pip(x, y, L){
 function unionBB(items){ let b = [1e9, 1e9, -1e9, -1e9]; for (const o of items) { const q = itemBB(o); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])] } return b }
 function finishLasso(a){
   const L = a.path, p = a.page;
-  if (L.length < 8) { if (clip) tapAt(a.sx, a.sy); return }
+  if (L.length < 8) { tapAt(a.sx, a.sy); return }
   let lb = [1e9, 1e9, -1e9, -1e9]; for (let i = 0; i < L.length; i += 2) lb = [Math.min(lb[0], L[i]), Math.min(lb[1], L[i + 1]), Math.max(lb[2], L[i]), Math.max(lb[3], L[i + 1])];
   const items = [];
   for (const s of p.s) {
@@ -1322,20 +1382,56 @@ function finishLasso(a){
 function setSel(p, items){ sel = {page: p, items: new Set(items)}; sel.bb = unionBB(items); showSelMenu(); req(false, true) }
 function clearSel(){ if (!sel) return; sel = null; $('#selmenu').hidden = true; req(false, true) }
 function selScreen(){ const [ox, oy] = pageScreen(sel.page), z = V.cam.z, b = sel.bb; return [ox + b[0] * z - 6, oy + b[1] * z - 6, ox + b[2] * z + 6, oy + b[3] * z + 6] }
+const singleImg = () => { if (!sel || sel.items.size !== 1) return null; const o = sel.items.values().next().value; return o.img ? o : null };
+function itemAtPt(p, lx, ly){
+  for (let i = p.t.length - 1; i >= 0; i--) { const b = itemBB(p.t[i]); if (lx >= b[0] - 6 && lx <= b[2] + 6 && ly >= b[1] - 6 && ly <= b[3] + 6) return p.t[i] }
+  for (let i = p.i.length - 1; i >= 0; i--) { const o = p.i[i]; if (lx >= o.x && lx <= o.x + o.w && ly >= o.y && ly <= o.y + o.h) return o }
+  return null;
+}
+function handlePts(x0, y0, x1, y1){ const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2; return {nw: [x0, y0], n: [xm, y0], ne: [x1, y0], e: [x1, ym], se: [x1, y1], s: [xm, y1], sw: [x0, y1], w: [x0, ym]} }
 function selHit(x, y){
+  const im = singleImg();
+  if (im) {
+    const [ox, oy] = pageScreen(sel.page), z = V.cam.z, H = handlePts(ox + im.x * z, oy + im.y * z, ox + (im.x + im.w) * z, oy + (im.y + im.h) * z);
+    let best = null, bd = 24; for (const k in H) { const d = Math.hypot(x - H[k][0], y - H[k][1]); if (d < bd) { bd = d; best = k } }
+    if (best) return 'r:' + best;
+  }
   const [x0, y0, x1, y1] = selScreen();
-  if (Math.hypot(x - x1, y - y1) < 26) return 'scale';
+  if (!im && Math.hypot(x - x1, y - y1) < 26) return 'scale';
   if (x > x0 - 8 && x < x1 + 8 && y > y0 - 8 && y < y1 + 8) return 'move';
   return null;
 }
 function selDragMove(x, y){
   const a = act, [wx, wy] = toW(x, y);
-  if (a.type === 'move') { a.dx = wx - a.wx0; a.dy = wy - a.wy0 }
-  else {
+  if (a.type === 'move') {
+    a.dx = wx - a.wx0; a.dy = wy - a.wy0;
+    const p = sel.page, b = a.bb0, cx = (b[0] + b[2]) / 2 + a.dx; a.guide = false;
+    if (Math.abs(cx - p.w / 2) < 8 / V.cam.z) { a.dx += p.w / 2 - cx; a.guide = true }
+  } else {
     const p = sel.page, lx = wx - p.left, ly = wy - p.top, b = a.bb0;
     const d0 = Math.hypot(b[2] - b[0], b[3] - b[1]) || 1; a.k = clamp(Math.hypot(lx - b[0], ly - b[1]) / d0, 0.1, 12);
   }
   req(false, true);
+}
+function imgResizeMove(x, y){
+  const a = act, [wx, wy] = toW(x, y), dx = wx - a.wx0, dy = wy - a.wy0, r = a.r0, h = a.hd, MIN = 16;
+  let X = r.x, Y = r.y, W = r.w, H = r.h;
+  if (h.length === 2) {
+    const sx = h.includes('e') ? 1 : -1, sy = h.includes('s') ? 1 : -1, kx = (r.w + sx * dx) / r.w, ky = (r.h + sy * dy) / r.h;
+    const k = Math.max(Math.abs(kx - 1) > Math.abs(ky - 1) ? kx : ky, MIN / Math.min(r.w, r.h));
+    W = r.w * k; H = r.h * k; X = sx > 0 ? r.x : r.x + r.w - W; Y = sy > 0 ? r.y : r.y + r.h - H;
+  } else {
+    if (h === 'e') W = Math.max(MIN, r.w + dx);
+    if (h === 'w') { W = Math.max(MIN, r.w - dx); X = r.x + r.w - W }
+    if (h === 's') H = Math.max(MIN, r.h + dy);
+    if (h === 'n') { H = Math.max(MIN, r.h - dy); Y = r.y + r.h - H }
+  }
+  a.rect = {x: X, y: Y, w: W, h: H}; req(false, true);
+}
+function finishImgResize(a){
+  const p = sel.page, R = a.rect, r = a.r0; V.hide = null;
+  if (Math.abs(R.w - r.w) + Math.abs(R.h - r.h) + Math.abs(R.x - r.x) + Math.abs(R.y - r.y) > 0.5) replaceItems(p, [a.img], o => ({...o, x: R.x, y: R.y, w: R.w, h: R.h}));
+  invalidate(p); showSelMenu(); req(true, true);
 }
 function selXfBB(a){ const b = a.bb0; if (a.type === 'move') return [b[0] + a.dx, b[1] + a.dy, b[2] + a.dx, b[3] + a.dy]; const k = a.k; return [b[0], b[1], b[0] + (b[2] - b[0]) * k, b[1] + (b[3] - b[1]) * k] }
 function xform(o, f, k){
@@ -1385,7 +1481,10 @@ function showSelMenu(){
   const m = $('#selmenu'); if (!sel) { m.hidden = true; return }
   const hasInk = [...sel.items].some(o => o.pts || o.fs);
   const cols = hasInk ? ['#1b1c1f', '#1f4fd1', '#d62e2e', '#15803d', '#f97316', '#7c3aed'] : [];
-  m.innerHTML = `<button class="ib" data-a="cut" title="Cut" aria-label="Cut">${ic('cut')}</button><button class="ib" data-a="copy" title="Copy" aria-label="Copy">${ic('copy')}</button><button class="ib" data-a="dup" title="Duplicate" aria-label="Duplicate">${ic('plus')}</button><button class="ib" data-a="del" title="Delete" aria-label="Delete" style="color:var(--danger)">${ic('trash')}</button>` +
+  const im = singleImg();
+  m.innerHTML = (AI_ON ? `<button class="ib" data-a="ai" title="Ask the assistant about this" aria-label="Ask the assistant" style="color:var(--acc)">${ic('spark')}</button>` : '') +
+    (im ? `<button class="ib" data-a="fitw" title="Fit to page width" aria-label="Fit to page width">${ic('fit')}</button><button class="ib" data-a="ctr" title="Center on page" aria-label="Center on page">${ic('center')}</button>` : '') +
+    `<button class="ib" data-a="cut" title="Cut" aria-label="Cut">${ic('cut')}</button><button class="ib" data-a="copy" title="Copy" aria-label="Copy">${ic('copy')}</button><button class="ib" data-a="dup" title="Duplicate" aria-label="Duplicate">${ic('plus')}</button><button class="ib" data-a="del" title="Delete" aria-label="Delete" style="color:var(--danger)">${ic('trash')}</button>` +
     cols.map(c => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="Recolor"></button>`).join('');
   m.hidden = false; posSelMenu();
 }
@@ -1399,7 +1498,11 @@ function posSelMenu(){
 $('#selmenu').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.c) return recolorSel(b.dataset.c);
-  ({cut: () => copySel(true), copy: () => copySel(false), dup: dupSel, del: delSel})[b.dataset.a]?.();
+  const im = singleImg(), p = sel && sel.page;
+  ({cut: () => copySel(true), copy: () => copySel(false), dup: dupSel, del: delSel,
+    fitw: () => { if (!im) return; const W = p.w - 80; replaceItems(p, [im], o => ({...o, x: 40, w: W, h: W * o.h / o.w})); showSelMenu(); req(true, true) },
+    ctr: () => { if (!im) return; replaceItems(p, [im], o => ({...o, x: (p.w - o.w) / 2})); showSelMenu(); req(true, true) },
+    ai: () => openAI('sel')})[b.dataset.a]?.();
 });
 
 /* ---------- text boxes ---------- */
@@ -1782,6 +1885,7 @@ async function openNb(id){
 }
 async function closeNb(){
   if (TE) commitText(); clearSel(); hideTray(); $('#side').hidden = true;
+  if (AI_ON) { closeAI(); AI.hist = []; $('#aiLog').innerHTML = '' }
   await flush(); NB = null; pages = []; dropCaches(); undoS = []; redoS = [];
   $('#nbv').hidden = true; $('#lib').hidden = false; renderLib();
 }
@@ -2066,6 +2170,246 @@ async function boot(){
   if (document.fonts) document.fonts.ready.then(() => { for (const p of pages) for (const t of p.t) t._h = null; if (NB) onImagesLoaded() });
   Sync.connect();
   getDL();
+}
+
+/* ============ Gemini assistant (your own API key; works in the standalone app) ============ */
+const AI_ON = STANDALONE;
+const AI = {cfg: Object.assign({key: '', model: '', models: []}, lsGet('quire.gemini') || {}), hist: [], busy: false, ctl: null, ctx: 'screen', target: null};
+const aiSave = () => lsSet('quire.gemini', AI.cfg);
+const GEM = 'https://generativelanguage.googleapis.com/v1beta/';
+const AI_SYS = `You are the assistant built into Quire, a handwriting notebook app on the user's iPad.
+Messages may include a picture of what the user is looking at: handwritten notes, diagrams, math, typed text or imported PDF pages.
+Read handwriting carefully. If a word or number is unclear, say what you read and ask before relying on it.
+For math and calculations, work step by step, double-check the arithmetic, and end with a line that starts with "Answer:".
+Write math as plain text with Unicode symbols (×, ÷, −, √, π, ², ³, ≤, ≥, fractions like 3/4). Never use LaTeX or dollar signs.
+Be concise and practical. Use short paragraphs, bullet points or numbered steps, and **bold** for key results.
+When asked to turn handwriting into text, reply with only the transcribed text, keeping its headings and lists.`;
+const QUICK = {
+  solve: 'Solve the problem shown. Show the key steps and give the final answer.',
+  check: 'Check my work. Point out any mistakes, explain each briefly, and give the correct result.',
+  explain: 'Explain what this is about clearly, like a patient tutor.',
+  sum: 'Summarize these notes in a few short bullet points.',
+  text: 'Turn the handwriting into typed text. Keep the structure. Reply with only the text.'
+};
+const aiLog = $('#aiLog'), aiIn = $('#aiIn');
+
+function openAI(ctx){
+  if (!AI_ON) return;
+  hideTray(); $('#ai').hidden = false; $('#nbv').classList.add('aiopen');
+  setCtx(ctx || (sel ? 'sel' : AI.ctx === 'sel' ? 'screen' : AI.ctx));
+  renderAIHead();
+  if (!AI.cfg.key) showSetup(); else if (!aiLog.children.length) aiWelcome();
+}
+function closeAI(){ $('#ai').hidden = true; $('#nbv').classList.remove('aiopen'); if (AI.ctl) AI.ctl.abort() }
+function setCtx(v){ AI.ctx = v; document.querySelectorAll('#aiCtx button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)) }
+function renderAIHead(){ $('#aiModel').textContent = AI.cfg.key ? AI.cfg.model : ''; $('#aiFoot').hidden = !AI.cfg.key; $('#aiSet').hidden = !AI.cfg.key; $('#aiClear').hidden = !AI.cfg.key }
+function aiWelcome(){ addBubble('m', null, 'Ask me anything about your notes. I can look at your **screen**, the whole **page**, or just what you circle with the **lasso**. Write a problem and tap **Solve this**, or ask me to check your work.') }
+function showSetup(msg){
+  $('#aiFoot').hidden = true; $('#aiSet').hidden = true; $('#aiClear').hidden = true;
+  aiLog.innerHTML = `<div class="setup"><h3>Connect Gemini</h3>
+    <p>Paste your Gemini API key to turn on the assistant. The key is saved only on this iPad, and your notes are sent to Google only when you ask something.</p>
+    <input class="txt" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gemini API key" aria-label="Gemini API key">
+    <button class="btn pri" id="aiKeySave" style="justify-content:center">Connect</button>
+    <p id="aiKeyMsg"></p>
+    <p>No key yet? Make one for free in <a href="https://aistudio.google.com" target="_blank" rel="noopener">Google AI Studio</a> (choose “Get API key”), then paste it here.</p></div>`;
+  $('#aiKeyMsg').textContent = msg || '';
+  const go = async () => {
+    const k = $('#aiKey').value.trim(); if (!k) return;
+    $('#aiKeySave').disabled = true; $('#aiKeyMsg').textContent = 'Checking your key…';
+    try { await aiConnect(k); aiLog.innerHTML = ''; renderAIHead(); aiWelcome() }
+    catch (e) { $('#aiKeyMsg').textContent = 'That didn’t work: ' + (e.message || 'network error'); $('#aiKeySave').disabled = false }
+  };
+  $('#aiKeySave').onclick = go;
+  $('#aiKey').onkeydown = e => { if (e.key === 'Enter') go() };
+}
+async function aiConnect(key){
+  const r = await fetch(GEM + 'models?pageSize=1000', {headers: {'x-goog-api-key': key}});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'error ' + r.status);
+  const ids = (j.models || [])
+    .filter(m => (m.supportedGenerationMethods || []).includes('generateContent') && /gemini/i.test(m.name) && !/(embed|tts|image|banana|live|audio|veo|imagen|aqa|robot|computer|learnlm)/i.test(m.name))
+    .map(m => m.name.replace(/^models\//, ''));
+  if (!ids.length) throw new Error('this key has no Gemini chat models available');
+  AI.cfg = {key, models: ids, model: pickModel(ids, AI.cfg.model)}; aiSave();
+}
+function pickModel(ids, cur){
+  if (cur && ids.includes(cur)) return cur;
+  const ver = s => { const m = s.match(/gemini-(\d+(?:\.\d+)?)/); return m ? +m[1] : 0 };
+  const score = s => ver(s) * 10 + (/flash/.test(s) && !/lite/.test(s) ? 5 : /pro|argon/.test(s) ? 2 : /lite/.test(s) ? 1 : 0) - (/preview|exp/.test(s) ? 3 : 0) - (/latest/.test(s) ? 0.2 : 0);
+  return [...ids].sort((a, b) => score(b) - score(a))[0];
+}
+async function aiSettings(){
+  const r = await modal(`<h2>Assistant</h2>
+    <div><h3>Gemini model</h3><select class="txt" id="aiMod" aria-label="Gemini model">${AI.cfg.models.map(m => `<option${m === AI.cfg.model ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select>
+    <p style="margin-top:8px">Flash models answer fastest. Larger models think longer and can do better on hard problems.</p></div>
+    <div class="acts" style="justify-content:flex-start"><button class="btn" id="aiForget">Remove my API key</button></div>
+    <div class="acts"><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>Save</button></div>`,
+    (s, done) => {
+      s.querySelector('[data-x]').onclick = () => done(null);
+      s.querySelector('[data-ok]').onclick = () => done({model: s.querySelector('#aiMod').value});
+      s.querySelector('#aiForget').onclick = () => done({forget: true});
+    });
+  if (!r) return;
+  if (r.forget) { AI.cfg = {key: '', model: '', models: []}; aiSave(); AI.hist = []; showSetup('Your key was removed from this iPad.'); return }
+  AI.cfg.model = r.model; aiSave(); renderAIHead();
+}
+
+/* what the assistant sees */
+function aiScreenCanvas(){
+  drawBase();
+  const d = V.dpr, left = $('#side').hidden ? 0 : $('#side').offsetWidth, right = $('#ai').hidden ? 0 : $('#ai').offsetWidth;
+  const sx = left * d, sw = Math.max(1, base.width - (left + right) * d), sh = base.height, k = Math.min(1, 1600 / Math.max(sw, sh));
+  const cv = document.createElement('canvas'); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+  cv.getContext('2d').drawImage(base, sx, 0, sw, sh, 0, 0, cv.width, cv.height);
+  return cv;
+}
+const aiPageCanvas = p => renderToCanvas(p, Math.min(2, 1600 / Math.max(p.w, p.h)));
+async function aiSelCanvas(){
+  const p = sel.page, b = sel.bb, pad = 16;
+  const x0 = Math.max(0, b[0] - pad), y0 = Math.max(0, b[1] - pad), x1 = Math.min(p.w, b[2] + pad), y1 = Math.min(p.h, b[3] + pad);
+  const w = Math.max(10, x1 - x0), h = Math.max(10, y1 - y0), sc = Math.min(3, 1400 / Math.max(w, h));
+  await Promise.all([p.bg, ...p.i].filter(Boolean).map(imgReady));
+  const cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+  const c = cv.getContext('2d'); c.setTransform(sc, 0, 0, sc, -x0 * sc, -y0 * sc);
+  const keep = V.hide; V.hide = null; renderPage(c, p, [x0, y0, x1, y1], sc); V.hide = keep;
+  return {cv, page: p, bb: [x0, y0, x1, y1]};
+}
+
+/* answers: safe light markdown */
+function md(s){
+  const out = [], inl = t => t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>');
+  let list = null, para = [], code = null;
+  const fp = () => { if (para.length) { out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = [] } };
+  const fl = () => { if (list) { out.push(`<${list.t}>${list.items.map(i => '<li>' + inl(i) + '</li>').join('')}</${list.t}>`); list = null } };
+  for (const ln of esc(s).split('\n')) {
+    if (code) { if (/^```/.test(ln)) { out.push('<pre><code>' + code.join('\n') + '</code></pre>'); code = null } else code.push(ln); continue }
+    if (/^```/.test(ln)) { fp(); fl(); code = []; continue }
+    let m;
+    if ((m = ln.match(/^\s*[-*•]\s+(.*)/))) { fp(); if (!list || list.t !== 'ul') { fl(); list = {t: 'ul', items: []} } list.items.push(m[1]); continue }
+    if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { fp(); if (!list || list.t !== 'ol') { fl(); list = {t: 'ol', items: []} } list.items.push(m[1]); continue }
+    if ((m = ln.match(/^#{1,4}\s+(.*)/))) { fp(); fl(); out.push('<h4>' + inl(m[1]) + '</h4>'); continue }
+    if (!ln.trim()) { fp(); fl(); continue }
+    fl(); para.push(ln);
+  }
+  if (code) out.push('<pre><code>' + code.join('\n') + '</code></pre>');
+  fp(); fl(); return out.join('');
+}
+const plain = s => s.replace(/```[a-z]*\n?/gi, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^#{1,4}\s+/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
+function addBubble(role, imgURL, text, tag){
+  const d = document.createElement('div'); d.className = 'msg ' + role;
+  if (tag) { const t = document.createElement('div'); t.className = 'tag'; t.textContent = tag; d.appendChild(t) }
+  if (imgURL) { const im = new Image(); im.src = imgURL; im.alt = 'What the assistant was shown'; d.appendChild(im) }
+  const body = document.createElement('div'); body.className = 'body';
+  if (role === 'u') body.textContent = text; else body.innerHTML = text ? md(text) : '<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>';
+  d.appendChild(body); aiLog.appendChild(d); aiLog.scrollTop = aiLog.scrollHeight;
+  return d;
+}
+function addActions(bub, text, target){
+  const row = document.createElement('div'); row.className = 'mact';
+  row.innerHTML = `<button data-k="ins">${ic('text')} Add to page</button><button data-k="copy">${ic('copy')} Copy</button>`;
+  row.querySelectorAll('svg').forEach(s => { s.style.width = '17px'; s.style.height = '17px'; s.style.verticalAlign = '-3px' });
+  row.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k === 'copy') { try { navigator.clipboard.writeText(plain(text)).then(() => toast('Copied', 900), () => toast('Couldn’t copy')) } catch { toast('Couldn’t copy') } }
+    else insertAnswer(plain(text), target);
+  };
+  bub.appendChild(row);
+}
+function insertAnswer(t, target){
+  const p = target && pages.includes(target.page) ? target.page : curPage(); if (!p) return;
+  let x, y;
+  if (target && target.y != null) { x = clamp(target.x, 24, p.w - 220); y = target.y }
+  else { const [wx, wy] = toW(40, 90); x = clamp(wx - p.left, 40, p.w - 220); y = clamp(wy - p.top, 40, p.h - 120) }
+  if (y > p.h - 80) y = Math.max(40, p.h - 240);
+  const item = {id: uid('t'), x, y, w: Math.min(560, p.w - x - 30), t, fs: T.text.fs, c: T.text.color};
+  setTool('lasso'); addItems(p, [item]); toast('Added to the page — drag it wherever you like', 2200);
+}
+function setBusy(b){
+  AI.busy = b; $('#aiSend').textContent = b ? 'Stop' : 'Send';
+  $('#aiQuick').querySelectorAll('button').forEach(x => x.disabled = b);
+}
+async function aiStream(body, onText){
+  const ctl = new AbortController(); AI.ctl = ctl;
+  const res = await fetch(GEM + 'models/' + encodeURIComponent(AI.cfg.model) + ':streamGenerateContent?alt=sse', {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'x-goog-api-key': AI.cfg.key}, body: JSON.stringify(body), signal: ctl.signal
+  });
+  if (!res.ok) { let m = 'error ' + res.status; try { const j = await res.json(); m = (j.error && j.error.message) || m } catch {} throw new Error(m) }
+  const rd = res.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '', sig = null, block = null, finish = null;
+  for (;;) {
+    const {value, done} = await rd.read(); if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      let j; try { j = JSON.parse(line.slice(5)) } catch { continue }
+      if (j.error) throw new Error(j.error.message || 'error');
+      if (j.promptFeedback && j.promptFeedback.blockReason) block = j.promptFeedback.blockReason;
+      const c = j.candidates && j.candidates[0]; if (!c) continue;
+      if (c.finishReason) finish = c.finishReason;
+      for (const p of (c.content && c.content.parts) || []) {
+        if (p.thoughtSignature) sig = p.thoughtSignature;
+        if (p.thought || typeof p.text !== 'string') continue;
+        text += p.text; onText(text);
+      }
+    }
+  }
+  return {text, sig, block, finish};
+}
+async function aiSend(text){
+  text = (text || '').trim(); if (!text || AI.busy) return;
+  if (!AI.cfg.key) return showSetup();
+  let ctx = AI.ctx, cap = null, tag = '', target = {page: curPage()};
+  if (ctx === 'sel' && !sel) ctx = 'screen';
+  try {
+    if (ctx === 'sel') { const r = await aiSelCanvas(); cap = r.cv; target = {page: r.page, x: r.bb[0], y: r.bb[3] + 12}; tag = 'Looking at your selection' }
+    else if (ctx === 'page') { cap = await aiPageCanvas(target.page); tag = 'Looking at page ' + (pages.indexOf(target.page) + 1) }
+    else if (ctx === 'screen') { cap = aiScreenCanvas(); tag = 'Looking at your screen' }
+  } catch {}
+  const parts = []; let url = null;
+  if (cap) { url = cap.toDataURL('image/jpeg', 0.85); cap.width = 0; parts.push({inlineData: {mimeType: 'image/jpeg', data: url.slice(url.indexOf(',') + 1)}}) }
+  parts.push({text});
+  AI.hist.push({role: 'user', parts});
+  addBubble('u', url, text, tag);
+  const bub = addBubble('m', null, ''), body = bub.querySelector('.body');
+  if (!navigator.onLine) { bub.classList.add('err'); body.textContent = 'You’re offline. The assistant needs internet, but your notes keep working.'; AI.hist.pop(); return }
+  let h = AI.hist.slice(-16); while (h.length && h[0].role !== 'user') h.shift();
+  h = h.map((m, i) => { if (i >= h.length - 4 || m.role !== 'user') return m; const ps = m.parts.filter(p => !p.inlineData); return {role: 'user', parts: ps.length ? ps : [{text: '(picture of the notebook)'}]} });
+  setBusy(true);
+  let txt = '', raf = 0;
+  const paint = () => { raf = 0; body.innerHTML = md(txt); aiLog.scrollTop = aiLog.scrollHeight };
+  try {
+    const r = await aiStream({systemInstruction: {parts: [{text: AI_SYS}]}, contents: h}, t => { txt = t; if (!raf) raf = requestAnimationFrame(paint) });
+    cancelAnimationFrame(raf); raf = 0;
+    if (r.text) {
+      txt = r.text + (r.finish === 'MAX_TOKENS' ? '\n\n*(The answer was cut off. Ask me to continue.)*' : '');
+      paint();
+      const mp = {text: r.text}; if (r.sig) mp.thoughtSignature = r.sig;
+      AI.hist.push({role: 'model', parts: [mp]});
+      addActions(bub, r.text, target);
+    } else {
+      AI.hist.pop(); bub.classList.add('err');
+      body.textContent = r.block ? 'Gemini wouldn’t answer that (' + r.block.toLowerCase().replace(/_/g, ' ') + ').' : 'No answer came back. Try again, or pick another model in the assistant settings.';
+    }
+  } catch (e) {
+    cancelAnimationFrame(raf);
+    if (e && e.name === 'AbortError') { if (txt) { paint(); AI.hist.push({role: 'model', parts: [{text: txt}]}); addActions(bub, txt, target) } else { AI.hist.pop(); body.textContent = 'Stopped.' } }
+    else { AI.hist.pop(); bub.classList.add('err'); body.textContent = 'Couldn’t get an answer from Gemini: ' + ((e && e.message) || 'network error') }
+  } finally { setBusy(false); AI.ctl = null }
+}
+if (AI_ON) {
+  $('#bAI').hidden = false;
+  $('#bAI').onclick = () => $('#ai').hidden ? openAI() : closeAI();
+  $('#aiX').onclick = closeAI;
+  $('#aiSet').onclick = aiSettings;
+  $('#aiClear').onclick = () => { if (AI.ctl) AI.ctl.abort(); AI.hist = []; aiLog.innerHTML = ''; aiWelcome() };
+  $('#aiCtx').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.v === 'sel' && !sel) toast('Circle something with the lasso first', 1800); setCtx(b.dataset.v) } };
+  $('#aiQuick').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) aiSend(QUICK[b.dataset.q]) };
+  const grow = () => { aiIn.style.height = 'auto'; aiIn.style.height = Math.min(140, aiIn.scrollHeight + 2) + 'px' };
+  aiIn.addEventListener('input', grow);
+  aiIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#aiSend').click() } });
+  $('#aiSend').onclick = () => { if (AI.busy) { if (AI.ctl) AI.ctl.abort(); return } const t = aiIn.value; aiIn.value = ''; grow(); aiSend(t) };
 }
 boot();
 }

@@ -210,8 +210,8 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <button class="ttl" id="nbTitle" title="Rename"></button>
     <span class="pg" id="pgInfo"></span>
     <span class="sp"></span>
-    <button class="ib" id="bUndo" title="Undo (two-finger tap)" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
-    <button class="ib" id="bRedo" title="Redo (three-finger tap)" aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
+    <button class="ib" id="bUndo" title="Undo" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="ib" id="bRedo" title="Redo" aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
     <span class="dot" id="syncN" title="On this iPad"></span>
     <button class="ib" id="bAI" title="Assistant" aria-label="Assistant" hidden style="color:var(--acc)"><svg class="i"><use href="#i-spark"/></svg></button>
     <button class="ib" id="bPages" title="Pages" aria-label="Pages"><svg class="i"><use href="#i-pages"/></svg></button>
@@ -370,7 +370,7 @@ function toast(msg, ms = 2600){
 }
 
 /* ============ settings & tool state ============ */
-const settings = Object.assign({pencilOnly: 'auto', stab: 25, snap: true, tapUndo: true, holdMs: 450}, lsGet('quire.settings') || {});
+const settings = Object.assign({pencilOnly: 'auto', stab: 25, snap: true, holdMs: 450}, lsGet('quire.settings') || {});
 const saveSettings = () => lsSet('quire.settings', settings);
 const DEF_TOOLS = {
   tool: 'pen',
@@ -1120,8 +1120,6 @@ function gestureEnd(P){
   if (touchList().length) { gest.prev = null; gestureMove(); return }
   const g = gest; gest = null;
   if (!g.moved && performance.now() - g.t0 < 380) {
-    if (g.maxN === 2 && settings.tapUndo) return undo();
-    if (g.maxN === 3 && settings.tapUndo) return redo();
     if (g.maxN === 1 && !P.pan && performance.now() - lastPen > 800) return tapAt(P.x, P.y);
   }
   if (g.moved && !g.zoomed && g.maxN <= 2 && performance.now() - (g.lt || 0) < 60 && Math.hypot(g.vx, g.vy) > 0.25) startMomentum(g.vx, g.vy);
@@ -1809,7 +1807,6 @@ async function settingsDialog(){
   await modal(`<h2>Settings</h2>
     <div class="setrow"><div><b>Draw with Apple Pencil only</b><small>When on, fingers scroll and zoom and never draw. Auto turns this on the first time your Pencil touches the screen.</small></div>${segHTML('sPen', [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], settings.pencilOnly)}</div>
     <div class="setrow"><div><b>Hold to straighten</b><small>Pause at the end of a stroke to snap it into a line or shape.</small></div><button class="tog" id="sSnap" aria-pressed="${settings.snap}" aria-label="Hold to straighten"></button></div>
-    <div class="setrow"><div><b>Tap with two fingers to undo</b><small>Three fingers redoes.</small></div><button class="tog" id="sTap" aria-pressed="${settings.tapUndo}" aria-label="Two-finger undo"></button></div>
     ${rngHTML('sStab', 'Smoothing', 0, 100, 1, settings.stab)}
     <div><h3>Storage</h3><p>${esc(est)} ${LS.durable ? '' : 'This browser isn’t letting Quire store notebooks on the device right now.'}</p><p style="margin-top:8px">${esc(cloud)}</p></div>
     <div class="acts" style="justify-content:flex-start"><button class="btn" id="sBak">${ic('share')}Back up all notebooks</button><button class="btn" id="sRes">${ic('pdf')}Restore a backup</button></div>
@@ -1819,7 +1816,6 @@ async function settingsDialog(){
         const b = e.target.closest('button'); if (!b) return;
         if (b.closest('#sPen')) { settings.pencilOnly = b.dataset.v; if (b.dataset.v !== 'auto') penSeen = b.dataset.v === 'on'; s.querySelectorAll('#sPen button').forEach(x => x.setAttribute('aria-pressed', x === b)) }
         if (b.id === 'sSnap') { settings.snap = !settings.snap; b.setAttribute('aria-pressed', settings.snap) }
-        if (b.id === 'sTap') { settings.tapUndo = !settings.tapUndo; b.setAttribute('aria-pressed', settings.tapUndo) }
         if (b.id === 'sBak') { done(); backupAll() }
         if (b.id === 'sRes') { done(); $('#fBak').click() }
         if (b.dataset.x != null) done();
